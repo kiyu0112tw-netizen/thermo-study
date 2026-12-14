@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b29">
+<title>熱力學練習室｜Ch16–19</title>
+<style>
+:root{color-scheme:light;--ink:#15332f;--dark:#102b29;--muted:#4c6860;--paper:#f4f3eb;--line:#d7dfd4;--accent:#dcf787;--green:#185849}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,"PingFang TC",sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #378469;outline-offset:3px}[hidden]{display:none!important}header{background:var(--dark);color:white}header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:1rem;border-bottom:1px solid #36514d}.brand{display:flex;align-items:center;gap:.65rem;font-weight:750}.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--dark)}.wrap{width:min(1100px,calc(100% - 36px));margin:auto}.hero{background:var(--dark);color:white;padding:46px 0 50px}.hero .wrap{display:grid;grid-template-columns:1fr .78fr;gap:30px;align-items:center}.eyebrow{letter-spacing:.15em;font-size:.75rem;font-weight:800;color:#c3dd81}.hero h1{font-size:clamp(2.5rem,6vw,4.6rem);line-height:1.18;margin:.18em 0}.hero p{color:#d3e2dc;margin:0 0 1.2rem}.primary,.secondary,.chapter{border:1px solid transparent;border-radius:10px;padding:.55rem .9rem;font-weight:700}.primary{background:var(--accent);color:var(--dark)}.secondary{background:#fff;color:var(--ink);border-color:var(--line)}.hero a{display:inline-block;text-decoration:none}.visual{padding:14px 16px;background:#163934;border:1px solid #426059;border-radius:18px}.visual canvas{width:100%;height:auto;display:block}.visual label{font-size:.85rem;color:#e6efea}.visual input{width:100%;accent-color:var(--accent)}#simResult{color:var(--accent);font-variant-numeric:tabular-nums}main{padding:28px 0 50px}.chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.chapter{text-align:left;background:#fff;color:var(--ink);border-color:var(--line)}.chapter span{display:block;color:var(--muted);font-size:.78rem}.chapter[aria-pressed=true]{background:var(--green);color:#fff}.chapter[aria-pressed=true] span{color:#e4fac7}.grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:16px;margin-top:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(15px,3vw,25px)}h2,h3,p{margin:0 0 .7rem}h2{line-height:1.3}h3{font-size:1.12rem}.muted{color:var(--muted)}.bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.formula{border-top:1px solid var(--line);padding:.65rem 0}.formula:last-child{padding-bottom:0}.formula summary{cursor:pointer;font-weight:720}.math{font:1.18rem/1.55 Georgia,"Times New Roman",serif;color:var(--green);margin:.4rem 0;overflow-wrap:anywhere}.formula p:last-child{margin:0;color:var(--muted)}form{margin-top:1rem}.answer{display:flex;align-items:center;gap:.6rem;margin:.3rem 0 .8rem}.answer input{min-width:0;flex:1;padding:.55rem;border:1px solid #869e92;border-radius:8px}.actions{display:flex;gap:.4rem;flex-wrap:wrap}.feedback{padding:.65rem .8rem;border-radius:8px;margin:.7rem 0;background:#f0f5e8}.feedback:empty{display:none}.feedback[data-kind=error]{background:#fcefe3;color:#773c1c}.feedback[data-kind=ok]{background:#e4f4e8;color:#125139}.solution{margin-top:.7rem;padding:.6rem .8rem;background:#edf5ef;border-radius:8px}.solution p{margin:0}.solution ul{margin:.2rem 0;padding-left:1.2rem}select{max-width:100%;border:1px solid var(--line);border-radius:8px;padding:.35rem;background:white;color:var(--ink)}progress{width:100%;accent-color:var(--green);height:.6rem}footer{border-top:1px solid var(--line);padding:1rem 0;color:var(--muted);font-size:.85rem}@media(max-width:760px){.hero .wrap,.grid{grid-template-columns:1fr}.hero{padding:30px 0}.visual{max-width:480px}.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:370px){.wrap{width:calc(100% - 22px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span>普通物理 · 熱力學練習室</div><small>Ch16–19</small></div></header>
+<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1>熱力學練習室</h1><p>查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice">開始練習 ↓</a></div>
+<div class="visual"><canvas id="graph" width="660" height="270" role="img" aria-label="等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功"></canvas><label for="volume">拖動體積，觀察等溫膨脹的功</label><input id="volume" type="range" min="1" max="4" step=".1" value="2"><output id="simResult" for="volume"></output></div></div></section>
+<main class="wrap" id="practice">
+<nav class="chapters" aria-label="選擇章節"></nav>
+<div class="grid">
+<section class="panel" aria-labelledby="reference"><h2 id="reference">公式與符號</h2><p id="concept" class="muted"></p><div id="formulas"></div></section>
+<section class="panel" aria-labelledby="practiceHeading"><div class="bar"><h2 id="practiceHeading">計算練習</h2><small id="total"></small></div><progress id="progress" aria-label="全站答對進度"></progress>
+<div class="bar"><label for="question">選題</label><select id="question"></select></div>
+<h3 id="topic"></h3><p id="prompt"></p>
+<form novalidate><label for="answer">你的答案</label><div class="answer"><input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="例如 2.49 或 2.49e3"><span id="unit"></span></div><div class="actions"><button class="primary">檢查答案</button><button type="button" class="secondary" id="hint">看提示</button><button type="button" class="secondary" id="reveal">看詳解</button><button type="button" class="secondary" id="next">下一題 →</button></div></form>
+<div id="feedback" class="feedback" role="status"></div><div id="solution" class="solution" hidden></div></section></div>
+</main>
+<footer><div class="wrap">練習進度保存在目前使用的瀏覽器。</div></footer>
+<script>
+const chapters = [
+{title:'溫度與熱', concept:'溫差造成熱傳。混合熱平衡先列出各物體的吸放熱，再用能量守恆。', formulas:[
+['溫標轉換','T(K) = t(°C) + 273.15','T＝絕對溫度（K），t＝攝氏溫度（°C）。溫差 ΔT 的 K 與 °C 數值相同。'],
+['顯熱與莫耳熱容量','Q = mcΔT = nCΔT','Q＝熱量（J），m＝質量（kg），c＝比熱（J/kg·K），n＝莫耳數（mol），C＝莫耳熱容量（J/mol·K）。ΔT＝末溫減初溫。'],
+['混合熱平衡','ΣQ = 0','Q>0 為吸熱，Q<0 為放熱。適用於容器與外界無熱交換，並納入有參與熱交換的物體。'],
+['穩態熱傳導','H = kA(Tₕ − T𝚌)/L = ΔT/Rₜₕ','H＝熱流率（W），k＝熱導率（W/m·K），A＝截面積（m²），L＝厚度（m），Rₜₕ＝L/(kA)（K/W）。平板串聯時熱阻相加。對流則靠流體流動傳熱。'],
+['熱輻射','Pₙₑₜ = εσA(T⁴ − Tₛᵤᵣᵣ⁴)','Pₙₑₜ＝淨向外輻射功率（W），ε＝放射率，σ＝5.67×10⁻⁸ W/m²·K⁴，A＝表面積（m²）。物體與環境的溫度一律用 K。']
+], questions:[
+['加熱水','將 0.50 kg 的水從 20°C 加熱到 35°C。水的比熱為 4184 J/(kg·K)，吸收多少熱量？','J',31380,'先找溫差，而後用 Q = mcΔT。',['ΔT = 35 − 20 = 15 K。','Q = 0.50 × 4184 × 15 = 31380 J。'],[[73220,'你可能用了末溫 35°C。公式要代的是溫度變化。']]],
+['混合熱平衡','0.20 kg 的 80°C 熱水和 0.30 kg 的 20°C 冷水混合。忽略容器與散熱，求平衡溫度。','°C',44,'兩份都是水，比熱 c 可以約掉。',['0.20(T − 80) + 0.30(T − 20) = 0。','T = (16 + 6)/0.50 = 44°C。'],[[50,'兩份水質量不同，請用質量加權。']]],
+['串聯熱阻','兩塊平板串聯，各自的熱阻是 0.20 與 0.30 K/W。兩外側維持 45°C 和 20°C。求穩態熱流率。','W',50,'先把串聯熱阻相加。',['總熱阻 = 0.20 + 0.30 = 0.50 K/W。','H = (45 − 20)/0.50 = 50 W。']],
+['淨熱輻射','放射率 0.80、面積 0.50 m² 的物體在 300 K 的環境中維持 400 K。求淨向外輻射功率。σ = 5.67×10⁻⁸ W/(m²·K⁴)。','W',396.9,'用兩個絕對溫度的四次方之差。',['Δ(T⁴) = 400⁴ − 300⁴ = 1.75×10¹⁰ K⁴。','P = 0.80 × 5.67×10⁻⁸ × 0.50 × 1.75×10¹⁰ = 396.9 W。'],[[580.608,'這是物體放出的總功率，淨向外功率還要扣掉吸收的環境輻射。']]]
+]},
+{title:'物質的熱性質', concept:'氣體題先統一單位。相變題按照升溫、相變、再升溫的順序拆開。', formulas:[
+['理想氣體方程','PV = nRT = NkᵦT','P＝絕對壓力（Pa），V＝體積（m³），n＝莫耳數，N＝粒子數，R＝8.314 J/(mol·K)，kᵦ＝1.380649×10⁻²³ J/K，T＝絕對溫度。Pa·m³ = J。'],
+['分子動能與均方根速率','⟨Kₜᵣ⟩ = 3kᵦT/2　　vᵣₘₛ = √(3RT/M)','⟨Kₜᵣ⟩＝每個粒子平均平移動能（J），vᵣₘₛ＝均方根速率（m/s），M＝莫耳質量（kg/mol）。'],
+['相變熱','Q = mL','L＝比潛熱（J/kg）。熔化與汽化吸熱，凝固與凝結放熱。在固定壓力下，純物質相變期間溫度維持固定。'],
+['熱膨脹','ΔL = αL₀ΔT　　ΔV = βV₀ΔT','α＝線膨脹係數，β＝體膨脹係數，單位都是 K⁻¹。L₀、V₀ 為初長與初體積。各向同性固體小形變時 β ≈ 3α。']
+],questions:[
+['理想氣體的體積','1.00 mol 理想氣體在 300 K、100 kPa 下占多少公升？R = 8.314 J/(mol·K)。','L',24.942,'壓力先用 Pa 求出 m³，再換成 L。',['100 kPa = 100000 Pa。','V = 8.314 × 300/100000 = 0.024942 m³ = 24.942 L。'],[[.024942,'這個數值的單位是 m³。換成 L 要乘 1000。']]],
+['分子均方根速率','300 K 的氮氣，其莫耳質量為 28.0 g/mol。求均方根速率。R = 8.314 J/(mol·K)。','m/s',Math.sqrt(3*8.314*300/.028),'把莫耳質量換成 kg/mol。',['M = 0.0280 kg/mol。','vᵣₘₛ = √(3 × 8.314 × 300/0.0280) ≈ 517 m/s。'],[[16.35,'你可能把 28.0 g/mol 直接代進 SI 制公式。']]],
+['冰融化再升溫','將 0.20 kg、0°C 的冰完全融化，再把水加熱到 10°C。冰的熔化潛熱 334 kJ/kg，水的比熱 4.184 kJ/(kg·K)。求總吸熱。','kJ',75.168,'融化與升溫分兩段計算。',['融化吸熱 = 0.20 × 334 = 66.8 kJ。','水升溫吸熱 = 0.20 × 4.184 × 10 = 8.368 kJ。','總吸熱 = 75.168 kJ。'],[[66.8,'冰已融化，還要把 0°C 的水加熱到 10°C。']]],
+['液體溢出','玻璃杯初始剛好裝滿 250 mL 液體。兩者一起升溫 20 K。液體 β = 5.0×10⁻⁴ K⁻¹，玻璃 β = 3.0×10⁻⁵ K⁻¹。求溢出體積。','mL',2.35,'液體變大，杯子的容量也會增大。',['液體膨脹 = 250 × 5.0×10⁻⁴ × 20 = 2.50 mL。','杯容量增加 = 250 × 3.0×10⁻⁵ × 20 = 0.15 mL。','溢出量 = 2.50 − 0.15 = 2.35 mL。'],[[2.5,'還要扣除杯子容量的增加量。']]]
+]},
+{title:'熱力學第一定律', concept:'沿用講義的功符號 Wₒₙ。外界壓縮氣體時 Wₒₙ > 0，氣體膨脹時 Wₒₙ < 0。', formulas:[
+['第一定律','ΔU = Q + Wₒₙ','ΔU＝內能變化（J），Q＝進入系統的熱量（J），Wₒₙ＝外界對系統做的功（J）。完整循環回到起點，因此 ΔU = 0。'],
+['壓力與體積功','Wₒₙ = −∫P dV','準靜態過程可用氣體壓力 P（Pa）。等壓 Wₒₙ = −PΔV，等容 Wₒₙ = 0。P–V 圖下面積對應氣體對外功的大小。'],
+['理想氣體等溫','Wₒₙ = −nRT ln(V𝒻/Vᵢ)','T 恆定時理想氣體 ΔU = 0，所以 Q = −Wₒₙ。ln 是自然對數，V𝒻/Vᵢ 必須用同一體積單位。'],
+['可逆絕熱','Q = 0　　PVᵞ = 常數　　TVᵞ⁻¹ = 常數','冪次式適用於比熱比 γ 近似固定的理想氣體。γ = Cₚ/Cᵥ。絕熱自由膨脹不能用這組冪次式。'],
+['理想氣體熱容量與均分定理','ΔU = nCᵥΔT　　Cₚ − Cᵥ = R','Cᵥ 與 Cₚ 為定容、定壓莫耳熱容量（J/mol·K）。每個活躍的二次自由度貢獻每粒子 kᵦT/2。若自由度 f 固定，Cᵥ = fR/2。']
+],questions:[
+['第一定律與做功符號','氣體吸收 800 J 熱量，同時膨脹對活塞做功 451 J。求氣體內能變化。','J',349,'先把題目的氣體對外功轉成外界對氣體做的功。',['Q = +800 J，Wₒₙ = −451 J。','ΔU = 800 − 451 = 349 J。'],[[1251,'你把氣體對外做的功當成外界對氣體做功了。']]],
+['等壓膨脹','氣體在 200 kPa 恆壓下，由 2.0 L 膨脹至 5.0 L。求外界對氣體做的功 Wₒₙ。','J',-600,'用 Wₒₙ = −PΔV。1 kPa·L = 1 J。',['ΔV = 5.0 − 2.0 = 3.0 L。','Wₒₙ = −200 × 3.0 = −600 J。']],
+['等溫膨脹','1.00 mol 理想氣體在 300 K 下可逆等溫膨脹，體積變成兩倍。求氣體吸收的熱量。R = 8.314 J/(mol·K)。','J',8.314*300*Math.log(2),'理想氣體等溫時 ΔU = 0。積分結果用自然對數 ln。',['Wₒₙ = −8.314 × 300 × ln 2 ≈ −1729 J。','Q = −Wₒₙ ≈ +1729 J。']],
+['絕熱壓縮','理想氣體初溫 300 K，γ = 1.40。可逆絕熱壓縮到原來體積的一半，求末溫。','K',300*2**.4,'用 TᵢVᵢ^(γ−1) = T𝒻V𝒻^(γ−1)。壓縮後應升溫。',['T𝒻 = 300 × (Vᵢ/V𝒻)^0.40。','T𝒻 = 300 × 2^0.40 ≈ 396 K。'],[[227.36,'體積比方向反了，移項後應用初體積除以末體積。']]],
+['定容熱容量','2.00 mol 單原子理想氣體定容升溫 20 K。求吸熱量。R = 8.314 J/(mol·K)。','J',498.84,'定容沒有體積功。單原子氣體的 Cᵥ = 3R/2。',['Q = ΔU = nCᵥΔT。','Q = 2.00 × (3/2) × 8.314 × 20 = 498.84 J。'],[[831.4,'你可能代入了 Cₚ = 5R/2。題目是定容，所以要用 Cᵥ。']]]
+]},
+{title:'熱力學第二定律', concept:'熱機從高溫熱源取熱並輸出功。冰箱與熱泵消耗功，讓熱由低溫端移往高溫端。孤立系統總熵不減。', formulas:[
+['熱機效率','η = Wₒᵤₜ/Qₕ = 1 − Q𝚌/Qₕ','Qₕ＝每循環從高溫端吸熱，Q𝚌＝向低溫端放熱，Wₒᵤₜ＝輸出功。此處三者都用量值（J）。'],
+['卡諾熱機','η꜀ = 1 − T𝚌/Tₕ','T𝚌、Tₕ＝低溫端、高溫端的絕對溫度（K）。同一對熱源間的熱機效率上限。'],
+['冰箱與熱泵','COP冰箱 = Q𝚌/Wᵢₙ　　COP熱泵 = Qₕ/Wᵢₙ','Wᵢₙ＝輸入功＝Qₕ − Q𝚌。理想可逆時分別為 T𝚌/(Tₕ−T𝚌) 與 Tₕ/(Tₕ−T𝚌)。COP 可大於 1。'],
+['熵變','ΔS = ∫δQᵣₑᵥ/T','ΔS 單位是 J/K，δQᵣₑᵥ 為可逆路徑微小熱量。等溫可逆時 ΔS = Qᵣₑᵥ/T。理想氣體等溫或絕熱自由膨脹的熵變可用 nR ln(V𝒻/Vᵢ)。'],
+['理想 Otto 循環','η = 1 − 1/rᵞ⁻¹','r＝壓縮比 V最大/V最小，γ＝比熱比 Cₚ/Cᵥ。適用於定比熱的理想 Otto 循環。']
+],questions:[
+['熱機效率','熱機每循環從高溫端吸收 800 J，向低溫端排出 500 J。熱效率為多少百分比？','%',37.5,'先求輸出功，再除以高溫端吸熱。',['Wₒᵤₜ = 800 − 500 = 300 J。','η = 300/800 = 0.375 = 37.5%。'],[[.375,'請輸入百分比的數字，0.375 等於 37.5%。']]],
+['卡諾熱機效率','理想卡諾熱機高溫端 227°C、低溫端 27°C，求效率百分比。','%',100*(1-300.15/500.15),'卡諾效率用 K，先把兩個攝氏溫度都加 273.15。',['Tₕ = 500.15 K，T𝚌 = 300.15 K。','η = (1 − 300.15/500.15) × 100% ≈ 39.99%。'],[[88.106,'你可能直接用攝氏溫度相除。卡諾公式要用 K。']]],
+['冰箱 COP','冰箱每循環從冷端移走 180 J，排到熱端 240 J。求冰箱的 COP。','無單位',3,'冰箱要達成的目標是從冷端取熱。',['Wᵢₙ = 240 − 180 = 60 J。','COP冰箱 = 180/60 = 3。'],[[4,'4 是以熱端放熱作為目標時的熱泵 COP。']]],
+['兩熱源總熵變','600 J 熱量由 400 K 的熱源流到 300 K 的熱源。求兩熱源總熵變。','J/K',.5,'各自計算 Q/T，熱端放熱取負，冷端吸熱取正。',['ΔS熱 = −600/400 = −1.5 J/K。','ΔS冷 = +600/300 = +2.0 J/K。','ΔS總 = 0.5 J/K。']],
+['Otto 循環效率','理想 Otto 循環的壓縮比為 8.0，比熱比 γ = 1.40。求效率百分比。','%',100*(1-1/8**.4),'壓縮比 r 的次方是 γ − 1。',['η = 1 − 1/8^0.40 ≈ 0.5647。','效率約為 56.5%。']]
+]}
+];
+const byId = id => document.getElementById(id);
+const navigation = document.querySelector('.chapters');
+const questionSelect = byId('question');
+const answerInput = byId('answer');
+const feedback = byId('feedback');
+const solution = byId('solution');
+const progressKey = 'thermo-study-v1';
+let chapterIndex = 0;
+let questionIndex = 0;
+let solved = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(progressKey));
+  if (Array.isArray(saved)) solved = new Set(saved);
+} catch {}
+const total = chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0);
+const currentQuestion = () => chapters[chapterIndex].questions[questionIndex];
+function updateProgress() {
+  const count = chapters.reduce((sum, chapter, ci) =>
+    sum + chapter.questions.filter((_, qi) => solved.has(ci + ':' + qi)).length, 0);
+  byId('total').textContent = '已答對 ' + count + ' / ' + total;
+  byId('progress').max = total;
+  byId('progress').value = count;
+}
+function showFeedback(message, kind = '') {
+  feedback.dataset.kind = kind;
+  feedback.textContent = message;
+}
+function showSolution() {
+  const heading = document.createElement('strong');
+  heading.textContent = '計算步驟';
+  const steps = document.createElement('ul');
+  for (const step of currentQuestion()[5]) {
+    const li = document.createElement('li');
+    li.textContent = step;
+    steps.append(li);
+  }
+  solution.replaceChildren(heading, steps);
+  solution.hidden = false;
+}
+function renderQuestion() {
+  const [topic, prompt, unit] = currentQuestion();
+  byId('topic').textContent = topic;
+  byId('prompt').textContent = prompt;
+  byId('unit').textContent = unit;
+  answerInput.value = '';
+  questionSelect.value = questionIndex;
+  solution.hidden = true;
+  showFeedback(solved.has(chapterIndex + ':' + questionIndex) ? '這題已答對過，可以再算一次。' : '');
+}
+function renderChapter() {
+  const chapter = chapters[chapterIndex];
+  [...navigation.children].forEach((button, index) =>
+    button.setAttribute('aria-pressed', index === chapterIndex));
+  byId('concept').textContent = chapter.concept;
+  byId('formulas').replaceChildren(...chapter.formulas.map(([name, equation, symbols], index) => {
+    const item = document.createElement('details');
+    item.className = 'formula';
+    item.open = index === 0;
+    const title = document.createElement('summary');
+    title.textContent = name;
+    const math = document.createElement('p');
+    math.className = 'math';
+    math.textContent = equation;
+    const meaning = document.createElement('p');
+    meaning.textContent = symbols;
+    item.append(title, math, meaning);
+    return item;
+  }));
+  questionSelect.replaceChildren(...chapter.questions.map(([name], index) =>
+    new Option((index + 1) + '. ' + name, index)));
+  renderQuestion();
+}
+chapters.forEach((chapter, index) => {
+  const button = document.createElement('button');
+  button.className = 'chapter';
+  const number = document.createElement('span');
+  number.textContent = 'CHAPTER ' + (16 + index);
+  button.append(number, chapter.title);
+  button.addEventListener('click', () => {
+    chapterIndex = index;
+    questionIndex = 0;
+    renderChapter();
+  });
+  navigation.append(button);
+});
+questionSelect.addEventListener('change', () => {
+  questionIndex = Number(questionSelect.value);
+  renderQuestion();
+});
+byId('next').addEventListener('click', () => {
+  questionIndex += 1;
+  if (questionIndex === chapters[chapterIndex].questions.length) {
+    chapterIndex = (chapterIndex + 1) % chapters.length;
+    questionIndex = 0;
+    renderChapter();
+  } else {
+    renderQuestion();
+  }
+  answerInput.focus();
+});
+byId('hint').addEventListener('click', () => showFeedback('提示｜' + currentQuestion()[4]));
+byId('reveal').addEventListener('click', showSolution);
+function parseAnswer(text) {
+  const value = text.normalize('NFKC').trim().replaceAll('−', '-').replace(/%$/, '').trim();
+  const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  return numeric.test(value) ? Number(value) : NaN;
+}
+function closeTo(value, expected) {
+  return Math.abs(value - expected) <= Math.max(.005, Math.abs(expected) * .012);
+}
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const entry = answerInput.value.normalize('NFKC').trim();
+  const value = entry.endsWith('%') && currentQuestion()[2] !== '%' ? NaN : parseAnswer(entry);
+  if (!Number.isFinite(value)) {
+    showFeedback('請輸入數字。科學記號可寫成 2.49e3。', 'error');
+    return;
+  }
+  const [, , , expected, hint, , mistakes = []] = currentQuestion();
+  if (closeTo(value, expected)) {
+    solved.add(chapterIndex + ':' + questionIndex);
+    try { localStorage.setItem(progressKey, JSON.stringify([...solved])); } catch {}
+    updateProgress();
+    showFeedback('答對了！下面可以對照你的計算步驟。', 'ok');
+    showSolution();
+    return;
+  }
+  const mistake = mistakes.find(([answer]) => closeTo(value, answer));
+  const reason = mistake?.[1] ?? (closeTo(value, -expected)
+    ? '數值大小接近，請檢查正負號與題目問的方向。'
+    : hint);
+  showFeedback('再試一次｜' + reason, 'error');
+});
+const canvas = byId('graph');
+const ctx = canvas.getContext('2d');
+function drawGraph() {
+  const ratio = Number(byId('volume').value);
+  byId('simResult').textContent = 'V = ' + ratio.toFixed(1) + ' L ｜ Wₒₙ = ' +
+    (ratio === 1 ? '0' : '−' + (100 * Math.log(ratio)).toFixed(1)) + ' J';
+  if (!ctx) return;
+  const x = v => 74 + (v - 1) * 164;
+  const y = v => 215 - 150 / v;
+  ctx.clearRect(0, 0, 660, 270);
+  ctx.font = '19px system-ui';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#75988c';
+  ctx.beginPath();
+  ctx.moveTo(74, 35);
+  ctx.lineTo(74, 215);
+  ctx.lineTo(600, 215);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x(1), 215);
+  ctx.lineTo(x(1), y(1));
+  for (let step = 1; step <= 80; step++) {
+    const v = 1 + (ratio - 1) * step / 80;
+    ctx.lineTo(x(v), y(v));
+  }
+  ctx.lineTo(x(ratio), 215);
+  ctx.closePath();
+  ctx.fillStyle = '#4b7150';
+  ctx.fill();
+  ctx.strokeStyle = '#d9f787';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x(1), y(1));
+  for (let step = 1; step <= 120; step++) {
+    const v = 1 + step / 40;
+    ctx.lineTo(x(v), y(v));
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#d9f787';
+  ctx.beginPath();
+  ctx.arc(x(ratio), y(ratio), 7, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = '#e2ebe6';
+  ctx.fillText('P (kPa)', 74, 25);
+  ctx.fillText('100', 30, 72);
+  for (let volume = 1; volume <= 4; volume++) ctx.fillText(String(volume), x(volume) - 6, 242);
+  ctx.fillText('V (L)', 598, 242);
+  ctx.fillText('PV = 100 kPa·L', 395, 52);
+}
+byId('volume').addEventListener('input', drawGraph);
+renderChapter();
+updateProgress();
+drawGraph();
+</script>
+</body>
+</html>
