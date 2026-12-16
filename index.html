@@ -40,6 +40,16 @@
 <p id="reviewMode" class="muted" hidden></p><h3 id="topic" tabindex="-1"></h3><p id="prompt"></p>
 <form novalidate><label for="answer" data-label="answer">你的答案</label><div class="answer"><input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="例如 2.49 或 2.49e3"><span id="unit"></span></div><div class="actions"><button class="primary" data-label="check">檢查答案</button><button type="button" class="secondary" id="hint" data-label="hint">看提示</button><button type="button" class="secondary" id="reveal" data-label="reveal">看詳解</button><button type="button" class="secondary" id="next" data-label="next">下一題 →</button></div></form>
 <div id="feedback" class="feedback" role="status"></div><div id="solution" class="solution" hidden></div></section></div>
+<section id="studySync" class="panel review-panel" hidden aria-labelledby="syncHeading">
+<h2 id="syncHeading">跨裝置同步 <span class="translation" lang="en">Device sync</span></h2>
+<p id="syncStatus" role="status">正在連線 / Connecting</p>
+<form id="syncLogin" hidden>
+<label for="syncEmail">電子郵件 / Email</label>
+<div class="answer"><input id="syncEmail" name="email" type="email" autocomplete="email" required>
+<button class="primary" type="submit">寄登入連結 / Send sign-in link</button></div>
+</form>
+<button id="syncLogout" class="secondary" type="button" hidden>登出 / Sign out</button>
+</section>
 <section id="review" class="panel review-panel" aria-labelledby="reviewHeading">
 <h2 id="reviewHeading">錯題本 <span class="translation" lang="en">Mistake notebook</span></h2>
 <p class="muted" id="reviewSummary"></p>
@@ -252,6 +262,9 @@ const questionSelect = byId('question');
 const answerInput = byId('answer');
 const feedback = byId('feedback');
 const solution = byId('solution');
+const syncListeners = new Set();
+let remoteStudy = [];
+let mergeSnapshots;
 const progressKey = 'thermo-study-v1';
 let chapterIndex = 0;
 let questionIndex = 0;
@@ -265,25 +278,46 @@ function readReview() {
   } catch {}
   return {};
 }
-let review = readReview();
+let localReview = readReview();
+let review = localReview;
 function updateReview(update) {
-  review = {...review, ...readReview()};
+  localReview = {...localReview, ...readReview()};
   const key = questionKey();
-  review[key] = update(review[key]);
-  try { localStorage.setItem(reviewKey, JSON.stringify(review)); } catch {}
+  localReview[key] = update(localReview[key]);
+  try { localStorage.setItem(reviewKey, JSON.stringify(localReview)); } catch {}
+  refreshStudy();
+  notifyStudyChange();
+}
+function readSolved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(progressKey));
+    if (Array.isArray(saved)) return saved;
+  } catch {}
+  return [];
+}
+let localSolved = new Set(readSolved());
+let solved = localSolved;
+function localStudy() {
+  return {solved: [...localSolved], mistakes: localReview};
+}
+function refreshStudy() {
+  const merged = mergeSnapshots?.([localStudy(), ...remoteStudy]) ?? localStudy();
+  solved = new Set(merged.solved);
+  review = merged.mistakes;
+  updateProgress();
   renderReview();
 }
+function notifyStudyChange() {
+  for (const listener of syncListeners) listener();
+}
 window.addEventListener('storage', event => {
-  if (event.key === reviewKey || event.key === null) {
-    review = readReview();
-    renderReview();
+  if (event.key === reviewKey || event.key === progressKey || event.key === null) {
+    localReview = readReview();
+    localSolved = new Set(readSolved());
+    refreshStudy();
+    notifyStudyChange();
   }
 });
-let solved = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(progressKey));
-  if (Array.isArray(saved)) solved = new Set(saved);
-} catch {}
 const total = chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0);
 function currentQuestion() {
   const [title, prompt, unit, expected, hint, steps, mistakes = []] =
@@ -486,11 +520,12 @@ document.querySelector('form').addEventListener('submit', event => {
   const {expected, hint, mistakes} = currentQuestion();
   if (closeTo(value, expected)) {
     if (variantMode) {
-      updateReview(previous => ({...previous, mastered: true}));
+      updateReview(previous => ({...previous, mastered: true, reviewedAt: Date.now()}));
     } else {
-      solved.add(questionKey());
-      try { localStorage.setItem(progressKey, JSON.stringify([...solved])); } catch {}
-      updateProgress();
+      localSolved = new Set([...localSolved, ...readSolved(), questionKey()]);
+      try { localStorage.setItem(progressKey, JSON.stringify([...localSolved])); } catch {}
+      refreshStudy();
+      notifyStudyChange();
     }
     showFeedback(ui.correct, 'ok');
     showSolution();
@@ -562,6 +597,37 @@ byId('volume').addEventListener('input', drawGraph);
 initializeBilingualPage();
 renderReview();
 drawGraph();
+
+async function initializeStudySync(config) {
+  byId('studySync').hidden = false;
+  try {
+    const [syncModule, sdk] = await Promise.all([
+      import('./study-sync.mjs'),
+      import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
+    ]);
+    mergeSnapshots = syncModule.mergeStudyData;
+    await syncModule.connectStudySync({
+      ...config,
+      createClient: sdk.createClient,
+      app: {
+        getLocal: localStudy,
+        setRemote(snapshots) {
+          remoteStudy = snapshots;
+          refreshStudy();
+        },
+        onChange(listener) { syncListeners.add(listener); }
+      }
+    });
+  } catch {
+    byId('syncStatus').textContent = '同步暫時無法連線。 / Sync is temporarily unavailable.';
+  }
+}
+// Set the public project URL and publishable key when the database is ready.
+const studySyncConfig = {
+  url: 'https://agxikiclneyljsdgdrls.supabase.co',
+  publishableKey: 'sb_publishable_cL3DgdVLyRchYEnSOQgbAQ_aZzm8vwz'
+};
+if (studySyncConfig) initializeStudySync(studySyncConfig);
 </script>
 </body>
 </html>
