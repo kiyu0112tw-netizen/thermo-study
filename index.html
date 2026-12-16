@@ -10,20 +10,20 @@
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span>普通物理 · 熱力學練習室</div><small>Ch16–19</small></div></header>
-<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1>熱力學練習室</h1><p>查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice">開始練習 ↓</a></div>
-<div class="visual"><canvas id="graph" width="660" height="270" role="img" aria-label="等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功"></canvas><label for="volume">拖動體積，觀察等溫膨脹的功</label><input id="volume" type="range" min="1" max="4" step=".1" value="2"><output id="simResult" for="volume"></output></div></div></section>
+<header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span><span data-label="brand">普通物理 · 熱力學練習室</span></div><button class="secondary" type="button" id="language" lang="en">English</button></div></header>
+<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1 data-label="hero">熱力學練習室</h1><p data-label="intro">查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice" data-label="start">開始練習 ↓</a></div>
+<div class="visual"><canvas id="graph" width="660" height="270" role="img" aria-label="等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功"></canvas><label for="volume" data-label="slider">拖動體積，觀察等溫膨脹的功</label><input id="volume" type="range" min="1" max="4" step=".1" value="2"><output id="simResult" for="volume"></output></div></div></section>
 <main class="wrap" id="practice">
 <nav class="chapters" aria-label="選擇章節"></nav>
 <div class="grid">
-<section class="panel" aria-labelledby="reference"><h2 id="reference">公式與符號</h2><p id="concept" class="muted"></p><div id="formulas"></div></section>
-<section class="panel" aria-labelledby="practiceHeading"><div class="bar"><h2 id="practiceHeading">計算練習</h2><small id="total"></small></div><progress id="progress" aria-label="全站答對進度"></progress>
-<div class="bar"><label for="question">選題</label><select id="question"></select></div>
+<section class="panel" aria-labelledby="reference"><h2 id="reference" data-label="reference">公式與符號</h2><p id="concept" class="muted"></p><div id="formulas"></div></section>
+<section class="panel" aria-labelledby="practiceHeading"><div class="bar"><h2 id="practiceHeading" data-label="practice">計算練習</h2><small id="total"></small></div><progress id="progress" aria-label="全站答對進度"></progress>
+<div class="bar"><label for="question" data-label="pick">選題</label><select id="question"></select></div>
 <h3 id="topic"></h3><p id="prompt"></p>
-<form novalidate><label for="answer">你的答案</label><div class="answer"><input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="例如 2.49 或 2.49e3"><span id="unit"></span></div><div class="actions"><button class="primary">檢查答案</button><button type="button" class="secondary" id="hint">看提示</button><button type="button" class="secondary" id="reveal">看詳解</button><button type="button" class="secondary" id="next">下一題 →</button></div></form>
+<form novalidate><label for="answer" data-label="answer">你的答案</label><div class="answer"><input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="例如 2.49 或 2.49e3"><span id="unit"></span></div><div class="actions"><button class="primary" data-label="check">檢查答案</button><button type="button" class="secondary" id="hint" data-label="hint">看提示</button><button type="button" class="secondary" id="reveal" data-label="reveal">看詳解</button><button type="button" class="secondary" id="next" data-label="next">下一題 →</button></div></form>
 <div id="feedback" class="feedback" role="status"></div><div id="solution" class="solution" hidden></div></section></div>
 </main>
-<footer><div class="wrap">練習進度保存在目前使用的瀏覽器。</div></footer>
+<footer><div class="wrap" data-label="footer">練習進度保存在目前使用的瀏覽器。</div></footer>
 <script>
 const chapters = [
 {title:'溫度與熱', concept:'溫差造成熱傳。混合熱平衡先列出各物體的吸放熱，再用能量守恆。', formulas:[
@@ -76,6 +76,107 @@ const chapters = [
 ['Otto 循環效率','理想 Otto 循環的壓縮比為 8.0，比熱比 γ = 1.40。求效率百分比。','%',100*(1-1/8**.4),'壓縮比 r 的次方是 γ − 1。',['η = 1 − 1/8^0.40 ≈ 0.5647。','效率約為 56.5%。']]
 ]}
 ];
+const english = [
+{
+title:'Temperature and Heat',
+concept:'A temperature difference drives heat transfer. For thermal equilibrium, write the heat gained or lost by each object and apply energy conservation.',
+formulas:[
+['Temperature conversion','T = absolute temperature (K), t = Celsius temperature (°C). A temperature difference has the same numerical value in K and °C.'],
+['Sensible heat and molar heat capacity','Q = heat transferred (J), m = mass (kg), c = specific heat capacity (J/kg·K), n = amount (mol), C = molar heat capacity (J/mol·K). ΔT = final minus initial temperature.'],
+['Thermal equilibrium in a mixture','Q > 0 for heat gained, Q < 0 for heat lost. Include every object exchanging heat and assume no heat is exchanged with the surroundings.'],
+['Steady-state heat conduction','H = heat transfer rate (W), k = thermal conductivity (W/m·K), A = cross-sectional area (m²), L = thickness (m), Rₜₕ = L/(kA) in K/W. Thermal resistances in series add. Convection transfers heat through fluid motion.'],
+['Thermal radiation','Pₙₑₜ = net outward radiative power (W), ε = emissivity, σ = 5.67×10⁻⁸ W/m²·K⁴, A = surface area (m²). Use kelvins for T (object) and Tₛᵤᵣᵣ (surroundings).']
+],
+questions:[
+['Heating water','Heat 0.50 kg of water from 20°C to 35°C. Its specific heat capacity is 4184 J/(kg·K). How much heat does it absorb?','Find the temperature change first, then use Q = mcΔT.',['ΔT = 35 − 20 = 15 K.','Q = 0.50 × 4184 × 15 = 31380 J.'],['You may have used the final temperature of 35°C. The formula uses the change in temperature.']],
+['Mixing water','Mix 0.20 kg of water at 80°C with 0.30 kg of water at 20°C. Ignore the container and heat loss. Find the equilibrium temperature.','Both samples are water, so their specific heat capacity cancels.',['0.20(T − 80) + 0.30(T − 20) = 0.','T = (16 + 6)/0.50 = 44°C.'],['The masses differ. Take a mass-weighted average.']],
+['Thermal resistances in series','Two slabs in series have thermal resistances of 0.20 and 0.30 K/W. The outer faces are held at 45°C and 20°C. Find the steady heat transfer rate.','Add the two thermal resistances first.',['Total thermal resistance = 0.20 + 0.30 = 0.50 K/W.','H = (45 − 20)/0.50 = 50 W.']],
+['Net thermal radiation','An object with emissivity 0.80 and area 0.50 m² is held at 400 K in surroundings at 300 K. Find the net outward radiative power. Use σ = 5.67×10⁻⁸ W/(m²·K⁴).','Subtract the fourth powers of the two absolute temperatures.',['400⁴ − 300⁴ = 1.75×10¹⁰ K⁴.','P = 0.80 × 5.67×10⁻⁸ × 0.50 × 1.75×10¹⁰ = 396.9 W.'],['That is the emitted power. Subtract the power absorbed from the surroundings.']]
+]},
+{
+title:'Thermal Properties of Matter',
+concept:'Use consistent units in gas problems. For a phase change, calculate each stage of heating and each change of phase separately.',
+formulas:[
+['Ideal gas law','P = absolute pressure (Pa), V = volume (m³), n = amount (mol), N = particle count, R = 8.314 J/(mol·K), kᵦ = 1.380649×10⁻²³ J/K, T = absolute temperature (K). Pa·m³ = J.'],
+['Molecular kinetic energy and RMS speed','⟨Kₜᵣ⟩ = average translational kinetic energy per particle (J), vᵣₘₛ = root-mean-square speed (m/s), M = molar mass (kg/mol).'],
+['Latent heat','L = specific latent heat (J/kg). Melting and vaporization absorb heat. Freezing and condensation release heat. A pure substance changes phase at constant temperature under fixed pressure.'],
+['Thermal expansion','α and β are the linear and volume expansion coefficients (K⁻¹). L₀ and V₀ are the initial length and volume. For a small expansion of an isotropic solid, β ≈ 3α.']
+],
+questions:[
+['Volume of an ideal gas','What volume, in liters, does 1.00 mol of an ideal gas occupy at 300 K and 100 kPa? Use R = 8.314 J/(mol·K).','Use pressure in Pa to find volume in m³, then convert to liters.',['100 kPa = 100000 Pa.','V = 8.314 × 300/100000 = 0.024942 m³ = 24.942 L.'],['That value is in m³. Multiply by 1000 to convert it to liters.']],
+['Root-mean-square speed','Nitrogen gas at 300 K has a molar mass of 28.0 g/mol. Find its RMS speed. Use R = 8.314 J/(mol·K).','Convert molar mass to kg/mol.',['M = 0.0280 kg/mol.','vᵣₘₛ = √(3 × 8.314 × 300/0.0280) ≈ 517 m/s.'],['You may have entered 28.0 g/mol directly into the SI formula.']],
+['Melting ice and heating water','Completely melt 0.20 kg of ice at 0°C, then heat the water to 10°C. Use 334 kJ/kg for the latent heat of fusion and 4.184 kJ/(kg·K) for the specific heat capacity of water. Find the total heat absorbed.','Calculate melting and warming separately.',['Melting requires 0.20 × 334 = 66.8 kJ.','Warming the water requires 0.20 × 4.184 × 10 = 8.368 kJ.','Total heat absorbed = 75.168 kJ.'],['This accounts for melting. Include heating the water from 0°C to 10°C.']],
+['Liquid overflow','A glass initially holds exactly 250 mL of liquid. Both warm by 20 K. The volume expansion coefficients are 5.0×10⁻⁴ K⁻¹ for the liquid and 3.0×10⁻⁵ K⁻¹ for the glass. How much liquid overflows?','Both the liquid and the glass expand.',['The liquid expands by 250 × 5.0×10⁻⁴ × 20 = 2.50 mL.','The glass gains 250 × 3.0×10⁻⁵ × 20 = 0.15 mL of capacity.','Overflow = 2.50 − 0.15 = 2.35 mL.'],['Subtract the increase in the capacity of the glass.']]
+]},
+{
+title:'First Law of Thermodynamics',
+concept:'Use Wₒₙ for work done on the gas. Compression gives Wₒₙ > 0 and expansion gives Wₒₙ < 0.',
+formulas:[
+['First law','ΔU = change in internal energy (J), Q = heat transferred into the system (J), Wₒₙ = work done on the system (J). The system returns to its initial state after a complete cycle, so ΔU = 0.'],
+['Pressure–volume work','For a quasistatic process, use the gas pressure P (Pa). At constant pressure, Wₒₙ = −PΔV. At constant volume, Wₒₙ = 0. For an expansion, the area under the P–V curve gives the work done by the gas.'],
+['Isothermal ideal gas process','At constant T, ΔU = 0 for an ideal gas, so Q = −Wₒₙ. Use the natural logarithm ln and the same units for final volume V𝒻 and initial volume Vᵢ.'],
+['Reversible adiabatic process','The power-law relations apply to an ideal gas with approximately constant γ = Cₚ/Cᵥ. Adiabatic free expansion falls outside these relations.'],
+['Ideal gas heat capacity and equipartition','Cᵥ and Cₚ are molar heat capacities at constant volume and pressure (J/mol·K). Each active quadratic degree of freedom contributes kᵦT/2 of mean energy per particle. For fixed f degrees of freedom, Cᵥ = fR/2.']
+],
+questions:[
+['First law and work sign','A gas absorbs 800 J of heat and does 451 J of work on a piston as it expands. Find the change in its internal energy.','Convert work done by the gas to work done on the gas.',['Q = +800 J and Wₒₙ = −451 J.','ΔU = 800 − 451 = 349 J.'],['The gas does 451 J of work on the piston, so the work done on the gas is −451 J.']],
+['Constant-pressure expansion','A gas expands from 2.0 L to 5.0 L at a constant pressure of 200 kPa. Find the work Wₒₙ done on the gas.','Use Wₒₙ = −PΔV. 1 kPa·L = 1 J.',['ΔV = 5.0 − 2.0 = 3.0 L.','Wₒₙ = −200 × 3.0 = −600 J.']],
+['Isothermal expansion','One mole of an ideal gas doubles its volume in a reversible isothermal expansion at 300 K. How much heat does it absorb? Use R = 8.314 J/(mol·K).','The internal energy of an ideal gas stays constant at fixed temperature. Use the natural logarithm.',['Wₒₙ = −8.314 × 300 × ln 2 ≈ −1729 J.','Q = −Wₒₙ ≈ +1729 J.']],
+['Adiabatic compression','An ideal gas starts at 300 K and has γ = 1.40. It undergoes reversible adiabatic compression to half its initial volume. Find the final temperature.','Use TᵢVᵢ^(γ−1) = T𝒻V𝒻^(γ−1). The temperature rises during compression.',['T𝒻 = 300 × (Vᵢ/V𝒻)^0.40.','T𝒻 = 300 × 2^0.40 ≈ 396 K.'],['Check the volume ratio. Solving for final temperature puts the initial volume in the numerator.']],
+['Constant-volume heat capacity','Heat 2.00 mol of a monatomic ideal gas by 20 K at constant volume. Find how much heat it absorbs. Use R = 8.314 J/(mol·K).','At constant volume there is no pressure–volume work. For a monatomic ideal gas, Cᵥ = 3R/2.',['Q = ΔU = nCᵥΔT.','Q = 2.00 × (3/2) × 8.314 × 20 = 498.84 J.'],['You may have used Cₚ = 5R/2. At constant volume use Cᵥ.']]
+]},
+{
+title:'Second Law of Thermodynamics',
+concept:'Heat engines take in heat from a hot reservoir and deliver work. Refrigerators and heat pumps consume work to move heat from cold to hot. The total entropy of an isolated system cannot decrease.',
+formulas:[
+['Heat engine efficiency','Qₕ = heat absorbed from the hot reservoir per cycle, Q𝚌 = heat rejected to the cold reservoir, Wₒᵤₜ = work output. Use positive magnitudes in joules.'],
+['Carnot engine','T𝚌 and Tₕ are the cold and hot reservoir temperatures in kelvins. This is the highest possible efficiency for an engine operating between the two temperatures.'],
+['Refrigerators and heat pumps','Wᵢₙ = work input = Qₕ − Q𝚌. For reversible devices, the refrigerator COP is T𝚌/(Tₕ−T𝚌) and the heat pump COP is Tₕ/(Tₕ−T𝚌). COP can exceed 1.','COP refrigerator = Q𝚌/Wᵢₙ　　COP heat pump = Qₕ/Wᵢₙ'],
+['Entropy change','ΔS is measured in J/K. δQᵣₑᵥ is an infinitesimal amount of heat transferred along a reversible path. At constant T, ΔS = Qᵣₑᵥ/T. For isothermal expansion or adiabatic free expansion of an ideal gas, ΔS = nR ln(V𝒻/Vᵢ).'],
+['Ideal Otto cycle','r = compression ratio, or maximum volume divided by minimum volume. γ = Cₚ/Cᵥ. This equation assumes an ideal Otto cycle with constant heat capacities.']
+],
+questions:[
+['Heat engine efficiency','A heat engine absorbs 800 J from its hot reservoir and rejects 500 J to its cold reservoir per cycle. Find the efficiency as a percentage.','Find work output first, then divide it by the heat input.',['Wₒᵤₜ = 800 − 500 = 300 J.','η = 300/800 = 0.375 = 37.5%.'],['Enter the percentage value. The decimal 0.375 corresponds to 37.5%.']],
+['Carnot engine efficiency','A Carnot engine operates between a hot reservoir at 227°C and a cold reservoir at 27°C. Find its efficiency as a percentage.','Add 273.15 to each Celsius temperature. The Carnot formula uses kelvins.',['Tₕ = 500.15 K and T𝚌 = 300.15 K.','η = (1 − 300.15/500.15) × 100% ≈ 39.99%.'],['You may have used Celsius directly. Use absolute temperatures in the Carnot formula.']],
+['Refrigerator COP','A refrigerator removes 180 J from its cold reservoir and releases 240 J to its hot reservoir each cycle. Find the refrigerator COP.','A refrigerator is designed to remove heat from the cold reservoir.',['Wᵢₙ = 240 − 180 = 60 J.','Refrigerator COP = 180/60 = 3.'],['A COP of 4 is for the heat pump, whose output is heat delivered to the hot reservoir.']],
+['Total entropy change','Heat of 600 J flows from a reservoir at 400 K to one at 300 K. Find the total entropy change of the two reservoirs.','Calculate Q/T for each reservoir. Heat lost is negative and heat gained is positive.',['ΔS hot = −600/400 = −1.5 J/K.','ΔS cold = +600/300 = +2.0 J/K.','Total ΔS = 0.5 J/K.']],
+['Otto cycle efficiency','An ideal Otto cycle has a compression ratio of 8.0 and γ = 1.40. Find its efficiency as a percentage.','Raise r to the power γ − 1.',['η = 1 − 1/8^0.40 ≈ 0.5647.','Efficiency ≈ 56.5%.']]
+]}
+];
+
+const ui = {
+  brand: ['普通物理 · 熱力學練習室', 'General Physics · Thermodynamics'],
+  hero: ['熱力學練習室', 'Thermodynamics Practice'],
+  intro: ['查公式、看懂符號，算完立刻知道哪一步要重算。', 'Look up formulas, review their symbols, and get feedback as soon as you check an answer.'],
+  start: ['開始練習 ↓', 'Start practicing ↓'],
+  slider: ['拖動體積，觀察等溫膨脹的功', 'Adjust the volume to see the work in an isothermal expansion'],
+  reference: ['公式與符號', 'Formulas and symbols'],
+  practice: ['計算練習', 'Calculation practice'],
+  pick: ['選題', 'Choose a question'],
+  answer: ['你的答案', 'Your answer'],
+  check: ['檢查答案', 'Check answer'],
+  hint: ['看提示', 'Show hint'],
+  reveal: ['看詳解', 'Show solution'],
+  next: ['下一題 →', 'Next question →'],
+  footer: ['練習進度保存在目前使用的瀏覽器。', 'Your progress is saved in this browser.'],
+  nav: ['選擇章節', 'Choose a chapter'],
+  progress: ['全站答對進度', 'Overall progress'],
+  graph: ['等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功', 'Pressure–volume graph for isothermal expansion. The shaded area is the work done by the gas.'],
+  example: ['例如 2.49 或 2.49e3', 'For example, 2.49 or 2.49e3'],
+  total: ['已答對 ', 'Solved '],
+  steps: ['計算步驟', 'Calculation steps'],
+  solved: ['這題已答對過，可以再算一次。', 'You solved this question before. You can try it again.'],
+  hintPrefix: ['提示｜', 'Hint: '],
+  invalid: ['請輸入數字。科學記號可寫成 2.49e3。', 'Enter a number. For scientific notation, use a format such as 2.49e3.'],
+  correct: ['答對了！下面可以對照你的計算步驟。', 'Correct! Compare your work with the steps below.'],
+  sign: ['數值大小接近，請檢查正負號與題目問的方向。', 'The magnitude is close. Check the sign and the direction asked for.'],
+  retry: ['再試一次｜', 'Try again: ']
+};
+const languageKey = 'thermo-study-language';
+let useEnglish = false;
+try { useEnglish = localStorage.getItem(languageKey) === 'en'; } catch {}
+const t = key => ui[key][Number(useEnglish)];
+
 const byId = id => document.getElementById(id);
 const navigation = document.querySelector('.chapters');
 const questionSelect = byId('question');
@@ -91,11 +192,19 @@ try {
   if (Array.isArray(saved)) solved = new Set(saved);
 } catch {}
 const total = chapters.reduce((sum, chapter) => sum + chapter.questions.length, 0);
-const currentQuestion = () => chapters[chapterIndex].questions[questionIndex];
+function localizedQuestion(ci, qi) {
+  const question = chapters[ci].questions[qi];
+  if (!useEnglish) return question;
+  const [, , unit, expected, , , mistakes = []] = question;
+  const [name, prompt, hint, steps, feedback = []] = english[ci].questions[qi];
+  return [name, prompt, unit === '無單位' ? 'unitless' : unit, expected, hint, steps,
+    mistakes.map(([value], index) => [value, feedback[index] ?? hint])];
+}
+const currentQuestion = () => localizedQuestion(chapterIndex, questionIndex);
 function updateProgress() {
   const count = chapters.reduce((sum, chapter, ci) =>
     sum + chapter.questions.filter((_, qi) => solved.has(ci + ':' + qi)).length, 0);
-  byId('total').textContent = '已答對 ' + count + ' / ' + total;
+  byId('total').textContent = t('total') + count + ' / ' + total;
   byId('progress').max = total;
   byId('progress').value = count;
 }
@@ -105,7 +214,7 @@ function showFeedback(message, kind = '') {
 }
 function showSolution() {
   const heading = document.createElement('strong');
-  heading.textContent = '計算步驟';
+  heading.textContent = t('steps');
   const steps = document.createElement('ul');
   for (const step of currentQuestion()[5]) {
     const li = document.createElement('li');
@@ -123,43 +232,70 @@ function renderQuestion() {
   answerInput.value = '';
   questionSelect.value = questionIndex;
   solution.hidden = true;
-  showFeedback(solved.has(chapterIndex + ':' + questionIndex) ? '這題已答對過，可以再算一次。' : '');
+  showFeedback(solved.has(chapterIndex + ':' + questionIndex) ? t('solved') : '');
 }
 function renderChapter() {
   const chapter = chapters[chapterIndex];
   [...navigation.children].forEach((button, index) =>
     button.setAttribute('aria-pressed', index === chapterIndex));
-  byId('concept').textContent = chapter.concept;
+  byId('concept').textContent = useEnglish ? english[chapterIndex].concept : chapter.concept;
   byId('formulas').replaceChildren(...chapter.formulas.map(([name, equation, symbols], index) => {
     const item = document.createElement('details');
     item.className = 'formula';
     item.open = index === 0;
     const title = document.createElement('summary');
-    title.textContent = name;
+    const translation = useEnglish ? english[chapterIndex].formulas[index] : null;
+    title.textContent = translation?.[0] ?? name;
     const math = document.createElement('p');
     math.className = 'math';
-    math.textContent = equation;
+    math.textContent = translation?.[2] ?? equation;
     const meaning = document.createElement('p');
-    meaning.textContent = symbols;
+    meaning.textContent = translation?.[1] ?? symbols;
     item.append(title, math, meaning);
     return item;
   }));
-  questionSelect.replaceChildren(...chapter.questions.map(([name], index) =>
-    new Option((index + 1) + '. ' + name, index)));
+  questionSelect.replaceChildren(...chapter.questions.map((_, index) =>
+    new Option((index + 1) + '. ' + localizedQuestion(chapterIndex, index)[0], index)));
   renderQuestion();
 }
-chapters.forEach((chapter, index) => {
-  const button = document.createElement('button');
-  button.className = 'chapter';
-  const number = document.createElement('span');
-  number.textContent = 'CHAPTER ' + (16 + index);
-  button.append(number, chapter.title);
-  button.addEventListener('click', () => {
-    chapterIndex = index;
-    questionIndex = 0;
-    renderChapter();
+function renderLanguage() {
+  document.documentElement.lang = useEnglish ? 'en' : 'zh-Hant';
+  document.title = t('hero') + '｜Ch16–19';
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.textContent = t(node.dataset.label);
+  }
+  navigation.setAttribute('aria-label', t('nav'));
+  byId('progress').setAttribute('aria-label', t('progress'));
+  byId('graph').setAttribute('aria-label', t('graph'));
+  answerInput.placeholder = t('example');
+  const toggle = byId('language');
+  toggle.textContent = useEnglish ? '繁體中文' : 'English';
+  toggle.lang = useEnglish ? 'zh-Hant' : 'en';
+  navigation.replaceChildren();
+  chapters.forEach((chapter, index) => {
+    const button = document.createElement('button');
+    button.className = 'chapter';
+    const number = document.createElement('span');
+    number.textContent = 'CHAPTER ' + (16 + index);
+    button.append(number, useEnglish ? english[index].title : chapter.title);
+    button.addEventListener('click', () => {
+      chapterIndex = index;
+      questionIndex = 0;
+      renderChapter();
   });
   navigation.append(button);
+  });
+  renderChapter();
+  updateProgress();
+}
+byId('language').addEventListener('click', () => {
+  const draft = answerInput.value;
+  const solutionWasVisible = !solution.hidden;
+  useEnglish = !useEnglish;
+  try { localStorage.setItem(languageKey, useEnglish ? 'en' : 'zh-Hant'); } catch {}
+  renderLanguage();
+  answerInput.value = draft;
+  if (solutionWasVisible) showSolution();
 });
 questionSelect.addEventListener('change', () => {
   questionIndex = Number(questionSelect.value);
@@ -176,7 +312,7 @@ byId('next').addEventListener('click', () => {
   }
   answerInput.focus();
 });
-byId('hint').addEventListener('click', () => showFeedback('提示｜' + currentQuestion()[4]));
+byId('hint').addEventListener('click', () => showFeedback(t('hintPrefix') + currentQuestion()[4]));
 byId('reveal').addEventListener('click', showSolution);
 function parseAnswer(text) {
   const value = text.normalize('NFKC').trim().replaceAll('−', '-').replace(/%$/, '').trim();
@@ -191,7 +327,7 @@ document.querySelector('form').addEventListener('submit', event => {
   const entry = answerInput.value.normalize('NFKC').trim();
   const value = entry.endsWith('%') && currentQuestion()[2] !== '%' ? NaN : parseAnswer(entry);
   if (!Number.isFinite(value)) {
-    showFeedback('請輸入數字。科學記號可寫成 2.49e3。', 'error');
+    showFeedback(t('invalid'), 'error');
     return;
   }
   const [, , , expected, hint, , mistakes = []] = currentQuestion();
@@ -199,15 +335,15 @@ document.querySelector('form').addEventListener('submit', event => {
     solved.add(chapterIndex + ':' + questionIndex);
     try { localStorage.setItem(progressKey, JSON.stringify([...solved])); } catch {}
     updateProgress();
-    showFeedback('答對了！下面可以對照你的計算步驟。', 'ok');
+    showFeedback(t('correct'), 'ok');
     showSolution();
     return;
   }
   const mistake = mistakes.find(([answer]) => closeTo(value, answer));
   const reason = mistake?.[1] ?? (closeTo(value, -expected)
-    ? '數值大小接近，請檢查正負號與題目問的方向。'
+    ? t('sign')
     : hint);
-  showFeedback('再試一次｜' + reason, 'error');
+  showFeedback(t('retry') + reason, 'error');
 });
 const canvas = byId('graph');
 const ctx = canvas.getContext('2d');
@@ -259,8 +395,7 @@ function drawGraph() {
   ctx.fillText('PV = 100 kPa·L', 395, 52);
 }
 byId('volume').addEventListener('input', drawGraph);
-renderChapter();
-updateProgress();
+renderLanguage();
 drawGraph();
 </script>
 </body>
