@@ -19,11 +19,17 @@
 .actions .translation{white-space:nowrap}
 #question{width:min(100%,22rem)}
 @media(max-width:760px){.pair-grid{grid-template-columns:1fr;gap:.2rem}}
+.review-panel{margin-top:16px;scroll-margin-top:12px}
+.review-list{display:grid;gap:.7rem;padding:0;margin:0;list-style:none}
+.review-list li{padding:.8rem;border:1px solid var(--line);border-radius:10px}
+.review-list p{margin:.2rem 0 .55rem;overflow-wrap:anywhere}
+#reviewMode{margin-top:.65rem}
+.hero .review-link{margin-inline-start:.4rem}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span><span data-label="brand">普通物理 · 熱力學練習室</span></div><small>Ch16–19</small></div></header>
-<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1 data-label="hero">熱力學練習室</h1><p data-label="intro">查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice" data-label="start">開始練習 ↓</a></div>
+<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1 data-label="hero">熱力學練習室</h1><p data-label="intro">查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice" data-label="start">開始練習 ↓</a><a class="secondary review-link" href="#review" data-label="review">錯題本</a></div>
 <div class="visual"><canvas id="graph" width="660" height="270" role="img" aria-label="等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功"></canvas><label for="volume" data-label="slider">拖動體積，觀察等溫膨脹的功</label><input id="volume" type="range" min="1" max="4" step=".1" value="2"><output id="simResult" for="volume"></output></div></div></section>
 <main class="wrap" id="practice">
 <nav class="chapters" aria-label="選擇章節"></nav>
@@ -31,9 +37,14 @@
 <section class="panel" aria-labelledby="reference"><h2 id="reference" data-label="reference">公式與符號</h2><p id="concept" class="muted"></p><div id="formulas"></div></section>
 <section class="panel" aria-labelledby="practiceHeading"><div class="bar"><h2 id="practiceHeading" data-label="practice">計算練習</h2><small id="total"></small></div><progress id="progress" aria-label="全站答對進度"></progress>
 <div class="bar"><label for="question" data-label="pick">選題</label><select id="question"></select></div>
-<h3 id="topic"></h3><p id="prompt"></p>
+<p id="reviewMode" class="muted" hidden></p><h3 id="topic" tabindex="-1"></h3><p id="prompt"></p>
 <form novalidate><label for="answer" data-label="answer">你的答案</label><div class="answer"><input id="answer" type="text" autocomplete="off" spellcheck="false" placeholder="例如 2.49 或 2.49e3"><span id="unit"></span></div><div class="actions"><button class="primary" data-label="check">檢查答案</button><button type="button" class="secondary" id="hint" data-label="hint">看提示</button><button type="button" class="secondary" id="reveal" data-label="reveal">看詳解</button><button type="button" class="secondary" id="next" data-label="next">下一題 →</button></div></form>
 <div id="feedback" class="feedback" role="status"></div><div id="solution" class="solution" hidden></div></section></div>
+<section id="review" class="panel review-panel" aria-labelledby="reviewHeading">
+<h2 id="reviewHeading">錯題本 <span class="translation" lang="en">Mistake notebook</span></h2>
+<p class="muted" id="reviewSummary"></p>
+<ul id="reviewList" class="review-list"></ul>
+</section>
 </main>
 <footer><div class="wrap" data-label="footer">練習進度保存在目前使用的瀏覽器。</div></footer>
 <script>
@@ -156,7 +167,37 @@ questions:[
 ]}
 ];
 
+const variants = [
+ [
+  ['0.40 kg 的水從 18°C 升到 43°C。比熱為 4184 J/(kg·K)，求吸熱量。','Heat 0.40 kg of water from 18°C to 43°C. Its specific heat is 4184 J/(kg·K). Find the heat absorbed.',41840,'Q = 0.40 × 4184 × (43 − 18) = 41840 J'],
+  ['將 0.30 kg、70°C 的水與 0.20 kg、20°C 的水混合。忽略容器和散熱，求平衡溫度。','Mix 0.30 kg of water at 70°C with 0.20 kg at 20°C. Ignore the container and heat loss. Find the equilibrium temperature.',50,'T = (0.30 × 70 + 0.20 × 20)/(0.30 + 0.20) = 50°C'],
+  ['兩塊串聯平板的熱阻為 0.15 和 0.35 K/W，兩外側溫度為 60°C 和 25°C。求穩態熱流率。','Two slabs in series have thermal resistances of 0.15 and 0.35 K/W. The outer faces are at 60°C and 25°C. Find the steady heat transfer rate.',70,'H = (60 − 25)/(0.15 + 0.35) = 70 W'],
+  ['物體溫度 400 K、環境 300 K，放射率 0.60、面積 0.25 m²。用 σ = 5.67×10⁻⁸ W/(m²·K⁴)，求淨向外輻射功率。','An object at 400 K has emissivity 0.60 and area 0.25 m². The surroundings are at 300 K. Use σ = 5.67×10⁻⁸ W/(m²·K⁴). Find the net outward radiative power.',148.8375,'P = 0.60 × 0.25 × 5.67×10⁻⁸ × (400⁴ − 300⁴) ≈ 148.84 W']
+ ],
+ [
+  ['2.00 mol 理想氣體在 360 K、120 kPa。求體積，單位是 L。R = 8.314 J/(mol·K)。','Find the volume in liters of 2.00 mol of ideal gas at 360 K and 120 kPa. R = 8.314 J/(mol·K).',49.884,'V = 2.00 × 8.314 × 360 / 120000 = 0.049884 m³ = 49.884 L'],
+  ['氧氣在 320 K，莫耳質量 32.0 g/mol。求均方根速率。R = 8.314 J/(mol·K)。','Find the RMS speed of oxygen at 320 K. Its molar mass is 32.0 g/mol. R = 8.314 J/(mol·K).',Math.sqrt(3*8.314*320/.032),'vᵣₘₛ = √(3 × 8.314 × 320 / 0.0320) ≈ 499.4 m/s'],
+  ['將 0.30 kg、0°C 的冰完全融化，再把水加熱到 15°C。L = 334 kJ/kg、c = 4.184 kJ/(kg·K)。求總吸熱。','Melt 0.30 kg of ice at 0°C and warm the water to 15°C. Use L = 334 kJ/kg and c = 4.184 kJ/(kg·K). Find the total heat absorbed.',119.028,'Q = 0.30 × 334 + 0.30 × 4.184 × 15 = 119.028 kJ'],
+  ['玻璃杯剛好裝滿 400 mL，液體和杯子一起升溫 25 K。液體 β = 6.0×10⁻⁴ K⁻¹，玻璃 β = 3.0×10⁻⁵ K⁻¹。求溢出體積。','A glass is filled with 400 mL of liquid. Both warm by 25 K. The volume expansion coefficients are 6.0×10⁻⁴ K⁻¹ for the liquid and 3.0×10⁻⁵ K⁻¹ for the glass. Find the overflow.',5.7,'ΔV = 400 × (6.0×10⁻⁴ − 3.0×10⁻⁵) × 25 = 5.7 mL']
+ ],
+ [
+  ['氣體吸收 650 J，同時對活塞做功 240 J。求內能變化。','A gas absorbs 650 J and does 240 J of work on the piston. Find its change in internal energy.',410,'ΔU = Q + Wₒₙ = 650 + (−240) = 410 J'],
+  ['氣體以 150 kPa 的恆壓從 1.0 L 膨脹到 3.5 L。求外界對氣體做的功。','A gas expands at 150 kPa from 1.0 L to 3.5 L. Find the work done on the gas.',-375,'Wₒₙ = −150 × (3.5 − 1.0) = −375 J'],
+  ['1.00 mol 理想氣體在 320 K 可逆等溫膨脹至原體積的三倍。求吸熱量。R = 8.314 J/(mol·K)。','One mole of ideal gas expands reversibly at 320 K to three times its initial volume. Find the heat absorbed. R = 8.314 J/(mol·K).',8.314*320*Math.log(3),'Q = nRT ln(V𝒻/Vᵢ) = 8.314 × 320 × ln 3 ≈ 2923 J'],
+  ['理想氣體從 290 K 可逆絕熱壓縮至原體積的三分之一。γ = 1.40，求末溫。','An ideal gas starting at 290 K is compressed reversibly and adiabatically to one third of its initial volume. γ = 1.40. Find the final temperature.',290*3**.4,'T𝒻 = 290 × 3^(1.40−1) ≈ 450 K'],
+  ['1.50 mol 單原子理想氣體定容升溫 30 K。求吸熱量。R = 8.314 J/(mol·K)。','Heat 1.50 mol of monatomic ideal gas by 30 K at constant volume. Find the heat absorbed. R = 8.314 J/(mol·K).',561.195,'Q = 1.50 × (3/2) × 8.314 × 30 = 561.195 J']
+ ],
+ [
+  ['熱機每循環吸收 900 J，並排出 540 J。求效率百分比。','A heat engine absorbs 900 J and rejects 540 J per cycle. Find its efficiency as a percentage.',40,'η = (900 − 540)/900 × 100% = 40%'],
+  ['卡諾熱機在 327°C 與 27°C 之間運轉。求效率百分比。','A Carnot engine operates between 327°C and 27°C. Find its efficiency as a percentage.',100*(1-300.15/600.15),'η = (1 − 300.15/600.15) × 100% ≈ 49.99%'],
+  ['冰箱每循環從冷端移走 200 J，熱端接收 280 J。求冰箱的 COP。','A refrigerator removes 200 J from the cold reservoir and delivers 280 J to the hot reservoir per cycle. Find its COP.',2.5,'COP = 200/(280 − 200) = 2.5'],
+  ['900 J 由 450 K 的熱源流向 300 K 的熱源。求兩熱源的總熵變。','Heat of 900 J flows from a 450 K reservoir to a 300 K reservoir. Find the total entropy change.',1,'ΔS = −900/450 + 900/300 = 1 J/K'],
+  ['理想 Otto 循環的壓縮比為 10、γ = 1.40。求效率百分比。','An ideal Otto cycle has a compression ratio of 10 and γ = 1.40. Find its efficiency as a percentage.',100*(1-1/10**.4),'η = (1 − 1/10^0.40) × 100% ≈ 60.2%']
+ ]
+];
+
 const ui = {
+  review: ['錯題本', 'Mistake notebook'],
   brand: ['普通物理 · 熱力學練習室', 'General Physics · Thermodynamics'],
   hero: ['熱力學練習室', 'Thermodynamics Practice'],
   intro: ['查公式、看懂符號，算完立刻知道哪一步要重算。', 'Look up formulas, review their symbols, and get feedback as soon as you check an answer.'],
@@ -214,6 +255,30 @@ const solution = byId('solution');
 const progressKey = 'thermo-study-v1';
 let chapterIndex = 0;
 let questionIndex = 0;
+let variantMode = false;
+const reviewKey = 'thermo-study-mistakes-v1';
+const questionKey = (ci = chapterIndex, qi = questionIndex) => ci + ':' + qi;
+function readReview() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(reviewKey));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+  } catch {}
+  return {};
+}
+let review = readReview();
+function updateReview(update) {
+  review = {...review, ...readReview()};
+  const key = questionKey();
+  review[key] = update(review[key]);
+  try { localStorage.setItem(reviewKey, JSON.stringify(review)); } catch {}
+  renderReview();
+}
+window.addEventListener('storage', event => {
+  if (event.key === reviewKey || event.key === null) {
+    review = readReview();
+    renderReview();
+  }
+});
 let solved = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(progressKey));
@@ -225,6 +290,18 @@ function currentQuestion() {
     chapters[chapterIndex].questions[questionIndex];
   const [enTitle, enPrompt, enHint, enSteps, enMistakes = []] =
     english[chapterIndex].questions[questionIndex];
+  if (variantMode) {
+    const [zh, en, variantAnswer, calculation] = variants[chapterIndex][questionIndex];
+    return {
+      title: [title, enTitle],
+      prompt: [zh, en],
+      unit,
+      expected: variantAnswer,
+      hint: [hint, enHint],
+      steps: [[calculation]],
+      mistakes: []
+    };
+  }
   return {
     title: [title, enTitle],
     prompt: [prompt, enPrompt],
@@ -235,6 +312,52 @@ function currentQuestion() {
     mistakes: mistakes.map(([value, message], index) =>
       [value, [message, enMistakes[index] ?? enHint]])
   };
+}
+function openReviewQuestion(ci, qi, alternate) {
+  chapterIndex = ci;
+  questionIndex = qi;
+  variantMode = alternate;
+  renderChapter();
+  byId('topic').focus();
+}
+function renderReview() {
+  const entries = chapters.flatMap((chapter, ci) =>
+    chapter.questions.flatMap(([title], qi) => {
+      const record = review[questionKey(ci, qi)];
+      return record ? [{ci, qi, title, record}] : [];
+    })).sort((a, b) => Number(a.record.mastered) - Number(b.record.mastered) ||
+      b.record.updated - a.record.updated);
+  const mastered = entries.filter(({record}) => record.mastered).length;
+  renderPair(byId('reviewSummary'), entries.length
+    ? [`待複習 ${entries.length - mastered} 題 · 變化題已答對 ${mastered} 題`,
+       `${entries.length - mastered} to review · ${mastered} follow-up problems solved`]
+    : ['答錯的題目會自動出現在這裡。', 'Incorrect answers will appear here automatically.'], 'grid');
+  byId('reviewList').replaceChildren(...entries.map(({ci, qi, title, record}) => {
+    const item = document.createElement('li');
+    const heading = document.createElement('h3');
+    renderPair(heading, [`Ch${ci + 16} · ${title}`, english[ci].questions[qi][0]]);
+    const info = document.createElement('p');
+    info.className = 'muted';
+    const {count, last, variant, mastered: complete} = record;
+    const kind = variant ? ['變化題', 'follow-up'] : ['原題', 'original'];
+    renderPair(info, [
+      `答錯 ${count} 次 · 最近錯答（${kind[0]}）${last}${complete ? ' · 變化題已答對' : ''}`,
+      `${count} incorrect attempts · Last incorrect answer (${kind[1]}) ${last}${complete ? ' · Follow-up solved' : ''}`
+    ], 'grid');
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    for (const [alternate, label] of [[false, ['重做原題', 'Retry original']],
+                                      [true, ['練變化題', 'Try follow-up']]]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = alternate ? 'primary' : 'secondary';
+      renderPair(button, label);
+      button.addEventListener('click', () => openReviewQuestion(ci, qi, alternate));
+      actions.append(button);
+    }
+    item.append(heading, info, actions);
+    return item;
+  }));
 }
 function updateProgress() {
   const count = chapters.reduce((sum, chapter, ci) =>
@@ -263,13 +386,16 @@ function showSolution() {
 }
 function renderQuestion() {
   const {title, prompt, unit} = currentQuestion();
+  const mode = byId('reviewMode');
+  mode.hidden = !variantMode;
+  renderPair(mode, ['錯題本變化題', 'Mistake notebook follow-up']);
   renderPair(byId('topic'), title);
   renderPair(byId('prompt'), prompt, 'grid');
   renderPair(byId('unit'), unit === '無單位' ? ['無單位', 'unitless'] : [unit]);
   answerInput.value = '';
   questionSelect.value = questionIndex;
   solution.hidden = true;
-  showFeedback(solved.has(chapterIndex + ':' + questionIndex) ? ui.solved : ['']);
+  showFeedback(!variantMode && solved.has(questionKey()) ? ui.solved : ['']);
 }
 function renderChapter() {
   const chapter = chapters[chapterIndex];
@@ -312,6 +438,7 @@ function initializeBilingualPage() {
     number.textContent = 'CHAPTER ' + (16 + index);
     button.prepend(number);
     button.addEventListener('click', () => {
+      variantMode = false;
       chapterIndex = index;
       questionIndex = 0;
       renderChapter();
@@ -322,10 +449,12 @@ function initializeBilingualPage() {
   updateProgress();
 }
 questionSelect.addEventListener('change', () => {
+  variantMode = false;
   questionIndex = Number(questionSelect.value);
   renderQuestion();
 });
 byId('next').addEventListener('click', () => {
+  variantMode = false;
   questionIndex += 1;
   if (questionIndex === chapters[chapterIndex].questions.length) {
     chapterIndex = (chapterIndex + 1) % chapters.length;
@@ -356,9 +485,13 @@ document.querySelector('form').addEventListener('submit', event => {
   }
   const {expected, hint, mistakes} = currentQuestion();
   if (closeTo(value, expected)) {
-    solved.add(chapterIndex + ':' + questionIndex);
-    try { localStorage.setItem(progressKey, JSON.stringify([...solved])); } catch {}
-    updateProgress();
+    if (variantMode) {
+      updateReview(previous => ({...previous, mastered: true}));
+    } else {
+      solved.add(questionKey());
+      try { localStorage.setItem(progressKey, JSON.stringify([...solved])); } catch {}
+      updateProgress();
+    }
     showFeedback(ui.correct, 'ok');
     showSolution();
     return;
@@ -367,6 +500,13 @@ document.querySelector('form').addEventListener('submit', event => {
   const reason = mistake?.[1] ?? (closeTo(value, -expected)
     ? ui.sign
     : hint);
+  updateReview(previous => ({
+    count: (previous?.count ?? 0) + 1,
+    last: entry.slice(0, 50),
+    variant: variantMode,
+    mastered: false,
+    updated: Date.now()
+  }));
   showFeedback(withPrefix(ui.retry, reason), 'error');
 });
 const canvas = byId('graph');
@@ -420,6 +560,7 @@ function drawGraph() {
 }
 byId('volume').addEventListener('input', drawGraph);
 initializeBilingualPage();
+renderReview();
 drawGraph();
 </script>
 </body>
