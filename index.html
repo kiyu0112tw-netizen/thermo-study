@@ -29,7 +29,7 @@
 </head>
 <body>
 <header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span><span data-label="brand">普通物理 · 熱力學練習室</span></div><small>Ch16–19</small></div></header>
-<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1 data-label="hero">熱力學練習室</h1><p data-label="intro">查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice" data-label="start">開始練習 ↓</a><a class="secondary review-link" href="#review" data-label="review">錯題本</a></div>
+<section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1 data-label="hero">熱力學練習室</h1><p data-label="intro">查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice" data-label="start">開始練習 ↓</a><a class="secondary review-link" href="#review" data-label="review">錯題本</a><a class="secondary exam-link" href="#exam">老師考前提醒 / Exam review</a></div>
 <div class="visual"><canvas id="graph" width="660" height="270" role="img" aria-label="等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功"></canvas><label for="volume" data-label="slider">拖動體積，觀察等溫膨脹的功</label><input id="volume" type="range" min="1" max="4" step=".1" value="2"><output id="simResult" for="volume"></output></div></div></section>
 <main class="wrap" id="practice">
 <nav class="chapters" aria-label="選擇章節"></nav>
@@ -56,6 +56,206 @@
 <ul id="reviewList" class="review-list"></ul>
 </section>
 </main>
+<style>
+#exam{margin:1rem auto 2rem;scroll-margin-top:1rem}
+#exam article{border-top:1px solid var(--line);padding:1.1rem 0}
+#exam article:last-child{padding-bottom:0}
+#exam .exam-source{font-size:.85rem;color:var(--muted)}
+#exam .exam-controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#exam input{width:9rem;padding:.4rem .55rem;border:1px solid #869e92;border-radius:8px}
+#exam details{margin-top:.8rem;border:1px solid var(--line);border-radius:10px;padding:.65rem .85rem}
+#exam summary{cursor:pointer;font-weight:700}
+#exam li{margin:.4rem 0;overflow-wrap:anywhere}
+#exam .exam-result{font-size:.9rem}
+#exam .exam-jump{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+#exam .exam-jump a{text-decoration:none}
+.hero .exam-link{margin:.4rem 0 0 .4rem}
+</style>
+<section class="wrap panel" id="exam" aria-labelledby="exam-title">
+<h2 id="exam-title">老師考前提醒 <span class="translation" lang="en">Instructor’s exam review</span></h2>
+<p class="muted">Ch16–19 · 老師提醒第 5～15 項。頁碼是各份講義右上角的手寫頁碼。</p>
+<nav class="exam-jump" aria-label="跳到章節 / Jump to chapter">
+<a class="secondary" href="#exam-5">Ch16</a><a class="secondary" href="#exam-7">Ch17</a>
+<a class="secondary" href="#exam-9">Ch18</a><a class="secondary" href="#exam-13">Ch19</a>
+</nav>
+<div id="exam-questions"></div>
+</section>
+<script>
+(() => {
+const questions = [
+[5,'鋁鍋與水的平衡溫度','Thermal equilibrium of a pan and water','Ch16–17 講義 p.3 · Ex16.2（課本 p.315）',
+'一個 1.5 kg、180°C 的鋁鍋與 8.0 kg、20°C 的水達到熱平衡。忽略與外界的熱交換及蒸發。鋁的比熱是 900 J/(kg·K)，水是 4184 J/(kg·K)。求平衡溫度。',
+'A 1.5 kg aluminum pan at 180°C equilibrates with 8.0 kg of water at 20°C. Ignore heat exchange with the surroundings and evaporation. The specific heats are 900 and 4184 J/(kg·K), respectively. Find the final temperature.',
+[['平衡溫度 / Final temperature','°C',26.2031,.3]],
+[
+'用 Q = mc(T − Tᵢ)。T 是共同末溫，Tᵢ 是各自初溫，c 是每公斤每升高 1 K 所需的熱量。',
+'兩者的熱容量 mc 分別為 1350 與 33472 J/K。鋁鍋放熱，所以鋁鍋的 T − 180 為負。水吸熱，所以水的 T − 20 為正。',
+'列能量守恆 1350(T − 180) + 33472(T − 20) = 0。移項得到 T = [1350×180 + 33472×20]/(1350 + 33472) ≈ 26.2°C，講義取約 26°C。',
+'水的熱容量約是鋁鍋的 25 倍，末溫應靠近 20°C。這裡比較的是溫差，攝氏與 K 的溫差數值相同。'
+]],
+[6,'三塊平板的溫差排序','Temperature drops across three slabs','Ch16–17 講義 p.4 · Got it? 16.3',
+'三塊等厚、等截面積的平板串聯。由熱端到冷端的熱導率為 k、3k、2k。達到穩態後，將三塊板的溫差大小由小到大排列。',
+'Three slabs of equal thickness and area are in series. From hot to cold, the thermal conductivities are k, 3k, and 2k. Rank the magnitudes of their steady-state temperature drops.',
+[['填板號，如 123 / Enter slab numbers, e.g. 123','', '231']],
+[
+'穩態下每秒通過各板的熱量 H 相同。若不同，板與板之間會持續蓄熱或失熱。',
+'取溫差大小，H = kᵢAΔTᵢ/L。A 和 L 相同，因此 ΔTᵢ 與 1/kᵢ 成正比。也可先比較熱阻 Rᵢ = L/(kᵢA)。',
+'依板號計算 ΔT₁:ΔT₂:ΔT₃ = 1:⅓:½ = 6:2:3。因此由小到大為 ΔT₂ < ΔT₃ < ΔT₁。'
+]],
+[7,'空氣分子的平均平移動能與速率','Molecular kinetic energy and RMS speed','Ch16–17 講義 p.7–8 · Ex17.2（課本 p.333）',
+'在 20°C（約 293 K）下，求單一氣體分子的平均平移動能，以及氮氣 N₂、氫氣 H₂ 分子的均方根速率。取 kᴮ = 1.38×10⁻²³ J/K、R = 8.314 J/(mol·K)，莫耳質量分別為 28 與 2 g/mol。',
+'At 20°C (about 293 K), find the mean translational kinetic energy per molecule and the RMS speeds of nitrogen and hydrogen. Use molar masses of 28 and 2 g/mol.',
+[['平均平移動能 / Mean kinetic energy','J',6.0651e-21,.08e-21],['氮氣 / Nitrogen','m/s',511,2],['氫氣 / Hydrogen','m/s',1911,4]],
+[
+'一個分子的平均平移動能是 3kᴮT/2。三個平移方向各貢獻 kᴮT/2。代入 293 K 得 1.5×1.38×10⁻²³×293 ≈ 6.07×10⁻²¹ J。',
+'均方根速率定義為 √⟨v²⟩。由 ½m⟨v²⟩ = 3kᴮT/2 得 √(3kᴮT/m)。改用莫耳質量 M 後是 √(3RT/M)。小寫 m 代表單一分子質量。',
+'氮氣 M = 0.028 kg/mol，因此 √[3×8.314×293/0.028] ≈ 511 m/s。也可用講義 p.7 的單分子質量約 4.65×10⁻²⁶ kg 代入。',
+'氫氣 M = 0.002 kg/mol，因此 √[3×8.314×293/0.002] ≈ 1912 m/s，講義列 1911 m/s。兩者同溫所以平均平移動能相同，質量較小的氫氣有較高的均方根速率。'
+]],
+[8,'冰水混合後剩多少冰','Ice remaining after mixing','Ch16–17 講義 p.8 · Ex17.4（課本 p.335）',
+'200 g、−10°C 的冰放入 1.0 kg、15°C 的水中。忽略散熱。取冰的比熱 2.05 kJ/(kg·K)、水的比熱 4.186 kJ/(kg·K)、冰的熔化潛熱 334 kJ/kg。求未融化的冰。',
+'Mix 200 g of ice at −10°C with 1.0 kg of water at 15°C. Ignore heat loss. Use specific heats of 2.05 and 4.186 kJ/(kg·K) for ice and water, and a latent heat of fusion of 334 kJ/kg. Find the ice remaining.',
+[['剩餘冰質量 / Ice remaining','g',24.28,.7]],
+[
+'先以最後可能冰水共存的 0°C 當作檢查點。原有的水從 15°C 到 0°C 能放出 1.0×4.186×15 = 62.79 kJ。',
+'把 0.200 kg 冰從 −10°C 升到 0°C 要 0.200×2.05×10 = 4.10 kJ。全部融化還要 0.200×334 = 66.8 kJ，兩段總共 70.9 kJ。',
+'62.79 kJ 大於 4.10 kJ、卻小於 70.9 kJ，所以冰到得了 0°C，但只會融化一部分。冰水共存，末溫為 0°C。',
+'可用於融冰的是 62.79 − 4.10 = 58.69 kJ。融化量 58.69/334 = 0.1757 kg，約 176 g。剩下 200 − 175.7 ≈ 24.3 g，講義寫約 24 g。'
+]],
+[9,'單原子理想氣體的莫耳熱容量','Molar heat capacities of a monatomic ideal gas','Ch18 講義 p.6 下半部',
+'依講義的單原子理想氣體模型，求定容莫耳熱容量 Cᵥ、定壓莫耳熱容量 Cₚ 與比熱比 γ。取 R = 8.314 J/(mol·K)。',
+'For a monatomic ideal gas, find the molar heat capacities at constant volume and pressure, and their ratio. Use R = 8.314 J/(mol·K).',
+[['定容 Cᵥ','J/(mol·K)',12.471,.08],['定壓 Cₚ','J/(mol·K)',20.785,.08],['比熱比 γ','',1.6667,.015]],
+[
+'單原子分子有三個平移自由度，因此每莫耳內能是 3RT/2。定容時體積功為零，熱量用於增加內能，故 Cᵥ = 3R/2 = 12.47 J/(mol·K)。',
+'定壓升溫時氣體會膨脹。對理想氣體每莫耳每升高 1 K，多出的膨脹功是 R，因此 Cₚ = Cᵥ + R = 5R/2 = 20.79 J/(mol·K)。',
+'γ = Cₚ/Cᵥ = 5/3 ≈ 1.67。題目只說理想氣體時，需另外知道氣體種類、自由度或熱容量，才能決定數值。'
+]],
+[10,'汽泡等溫膨脹做功','Work done by a rising bubble','Ch18 講義 p.5 · Ex18.2（課本 p.348）',
+'潛水員在 25 m 深處吐出初半徑為 8.0 mm 的汽泡。壓力由 3.5 atm 降到水面的 1.0 atm，等溫 300 K。假設氣體量固定、汽泡緩慢上升。求汽泡對外做的功。',
+'A diver releases a bubble of initial radius 8.0 mm at a depth of 25 m. It rises slowly from 3.5 atm to 1.0 atm at 300 K, with a fixed amount of gas. Find the work done by the bubble.',
+[['汽泡對外做功 / Work by the bubble','J',.953,.02]],
+[
+'球的初體積 Vᵢ = 4πr³/3。r = 8.0×10⁻³ m，故 Vᵢ ≈ 2.145×10⁻⁶ m³。把 mm 轉成 m 之後才立方。',
+'同一團理想氣體等溫時 PᵢVᵢ = P𝒻V𝒻，故 V𝒻/Vᵢ = Pᵢ/P𝒻 = 3.5。壓力降低，體積增加。',
+'由 P = nRT/V 積分，氣體對外功 Wᵦᵧ = nRT ln(V𝒻/Vᵢ)。以 nRT = PᵢVᵢ 消去 n，並把 Pᵢ 換成 3.5×1.01325×10⁵ Pa。',
+'代入得 Wᵦᵧ = (3.5×1.01325×10⁵)(2.145×10⁻⁶)ln(3.5) ≈ +0.95 J。若改問外界對氣體做功 Wₒₙ，則是 −0.95 J。'
+]],
+[11,'絕熱、等容和等溫的循環功','Work in a three-step cycle','Ch18 講義 p.6 · Ex18.4（課本 p.353）',
+'γ = 1.40。狀態 A 為 4.00 L、300 K、100 kPa。A→B 可逆絕熱壓縮到 1.00 L，B→C 等容冷卻到 300 K，C→A 可逆等溫膨脹回到 A。求分段以及循環中外界對氣體做的功。',
+'An ideal gas with γ = 1.40 starts at 4.00 L, 300 K, and 100 kPa. It is compressed reversibly and adiabatically to 1.00 L, cooled at constant volume to 300 K, then expanded isothermally back to A. Find the work done on the gas for each leg and the cycle.',
+[['A→B','J',741.1,2],['B→C','J',0,.1],['C→A','J',-554.5,2],['整圈 / Cycle','J',186.6,2]],
+[
+'A→B 可逆絕熱適用 PV^γ = 常數。用 Pᴮ = Pᴬ(Vᴬ/Vᴮ)^γ = 100×4^1.40 ≈ 696.44 kPa。壓縮使體積減小，壓力升高。',
+'把 P ∝ V⁻ᵞ 代入 −∫P dV 得 Wₒₙ,AB = (PᴮVᴮ − PᴬVᴬ)/(γ−1) ≈ +741.10 J。1 kPa·L = 1 J，這裡可直接用 kPa 和 L。',
+'B→C 的體積固定，dV = 0，因此做功為 0。C 與 A 都是 300 K，所以 PᶜVᶜ = PᴬVᴬ = 400 kPa·L，Pᶜ = 400 kPa。',
+'C→A 等溫，所以 Wₒₙ,CA = −PᴬVᴬ ln(Vᴬ/Vᶜ) = −400 ln 4 ≈ −554.52 J。原講義第一行寫 B 等溫回 A，但圖與下方推導都指向 C→A。',
+'整圈 Wₒₙ ≈ 741.10 + 0 − 554.52 = +186.58 J。講義先把兩段寫成 +741 J、−555 J，所以相加得到 +186 J。循環的 ΔU = 0，淨功仍須逐段相加。'
+]],
+[12,'雙原子氣體與能量均分','Equipartition in a diatomic gas','Ch18 講義 p.7 · 能量均分原理',
+'依講義忽略振動的雙原子理想氣體模型，求自由度 f、平均分子能量和總內能的式子，以及 Cᵥ、Cₚ、γ。取 R = 8.314 J/(mol·K)。',
+'For a diatomic ideal gas with vibration neglected, find the degrees of freedom, expressions for mean molecular energy and total internal energy, and Cᵥ, Cₚ, and γ.',
+[['自由度 f','',5,.01],['定容 Cᵥ','J/(mol·K)',20.785,.08],['定壓 Cₚ','J/(mol·K)',29.099,.08],['比熱比 γ','',1.40,.015]],
+[
+'三個平移方向加上兩個轉動自由度，共 f = 5。這裡採用講義的模型，振動能量忽略。',
+'每個二次自由度的平均能量為 kᴮT/2，所以平移加轉動的平均分子能量為 5kᴮT/2。第 7 題只問平移，所以是 3kᴮT/2。',
+'乘上分子數 N 得 U = (5/2)NkᴮT = (5/2)nRT = (5/2)PV。N 是分子個數，n 是莫耳數，Nkᴮ = nR。',
+'Cᵥ = (1/n)(ΔU/ΔT) = 5R/2 ≈ 20.79 J/(mol·K)。Cₚ = Cᵥ+R = 7R/2 ≈ 29.10 J/(mol·K)。γ = (7/2)/(5/2) = 1.40。'
+]],
+[13,'熱力學第二定律的兩種敘述','Two statements of the second law','Ch19 講義 p.1、p.3、p.6 · 考前提醒 p.10',
+'寫出熱力學第二定律的兩種敘述。先試著用自己的話寫，再展開對照講義重點。',
+'State the second law of thermodynamics in two ways. Write your answer first, then compare with the model answer.',
+[],
+[
+'Kelvin–Planck 敘述：不可能有一台循環熱機，其唯一效果是從單一熱庫吸熱，並將吸入的熱量全數轉為功。考卷可寫出「循環、單一熱庫、全部轉成功」。',
+'Clausius 敘述：不可能有一個循環裝置，其唯一效果是把熱由低溫物體轉移到高溫物體。冰箱可以把熱搬到較熱的房間，因為運轉時還要輸入電功。',
+'講義也列增熵原理。孤立系統的總熵變 ΔS ≥ 0，可逆為 0、不可逆大於 0。若用系統和環境表示，要看兩者的總和。',
+'English self-check: A cyclic heat engine cannot convert heat from a single reservoir entirely into work as its sole effect. Heat transfer from a colder body to a hotter body cannot be the sole effect of a cyclic device.'
+]],
+[14,'卡諾熱機效率與高溫熱庫','Carnot engine efficiency and hot-reservoir temperature','Ch19 講義 p.3 · Ex19.1（課本 p.364）',
+'可逆卡諾熱機每循環吸收 Qᴴ = 240 J、排出 Qᶜ = 100 J，冷端為 15°C。求輸出功、效率及高溫熱庫溫度（K）。',
+'A reversible Carnot engine absorbs 240 J and rejects 100 J per cycle. The cold reservoir is at 15°C. Find the work output, efficiency, and hot-reservoir temperature in kelvins.',
+[['輸出功 / Work output','J',140,1],['效率 / Efficiency','%',58.333,.3],['高溫熱庫 / Hot reservoir','K',691.56,2]],
+[
+'一個循環回到原態，ΔU = 0。用熱量大小表示，Wₒᵤₜ = Qᴴ − Qᶜ = 240 − 100 = 140 J。',
+'熱效率是輸出的功除以高溫熱庫給的熱量。η = 140/240 = 0.5833 = 58.3%。',
+'可逆卡諾熱機有 Qᶜ/Qᴴ = Tᶜ/Tᴴ。把冷端換成 288.15 K，再得到 Tᴴ = 288.15×240/100 = 691.56 K，約 418.4°C。講義將 273.15 取成 273，因此列約 691 K、418°C。'
+]],
+[15,'冷凍庫最大 COP 與凝固所需功','Maximum freezer COP and work to freeze water','Ch19 講義 p.4 · Ex19.3（課本 p.369）',
+'家用冷凍庫的低溫端為 255 K、環境為 303 K。求最大 COP，以及讓 500 g、已在凝固點的水完全凝固所需的最少功。取水的凝固潛熱大小為 334 kJ/kg，只計凝固這一步。',
+'A home freezer operates between 255 K and 303 K. Find its maximum COP and the minimum work needed to freeze 500 g of water already at its freezing point. Use a latent heat of 334 kJ/kg and count only the phase change.',
+[['最大 COP / Maximum COP','',5.3125,.04],['最少輸入功 / Minimum work','kJ',31.435, .7]],
+[
+'冷凍庫的目標是把熱從冷端移走，所以 COP = Qᶜ/Wᵢₙ。題目問最大值，用可逆極限 Tᶜ/(Tᴴ−Tᶜ) = 255/(303−255) = 5.3125。',
+'水凝固會放熱，冷凍庫要從水移走這些熱。換成 0.500 kg 後，Qᶜ = mL = 0.500×334 = 167 kJ。',
+'由 COP = Qᶜ/Wᵢₙ 移項得 Wₘᵢₙ = 167/5.3125 ≈ 31.44 kJ，講義寫約 31 kJ。同樣移熱量下，COP 越高，所需的功越少。',
+'題目只計水在凝固點的相變。若另外要求降溫到凝固點，或結冰後再冷卻到 255 K，才加入相應的 mcΔT。'
+]]
+];
+
+const make = (tag, text, className) => {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+};
+
+function matches(value, expected, tolerance) {
+  const normalized = value.normalize('NFKC').trim().replaceAll('−', '-');
+  if (typeof expected === 'string') return normalized.replace(/[<,，\s]/g, '') === expected;
+  const numeric = normalized.replace(/%$/, '').trim();
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(numeric)) return false;
+  return Math.abs(Number(numeric) - expected) <= tolerance;
+}
+
+for (const [number, name, enName, source, prompt, enPrompt, parts, steps] of questions) {
+  const card = make('article');
+  card.id = 'exam-' + number;
+  const heading = make('h3', number + '. ' + name + ' ');
+  const english = make('span', enName, 'translation');
+  english.lang = 'en';
+  heading.append(english);
+  const englishPrompt = make('p', enPrompt, 'muted');
+  englishPrompt.lang = 'en';
+  card.append(heading, make('p', source, 'exam-source'), make('p', prompt), englishPrompt);
+  if (parts.length) {
+    const form = make('form');
+    for (const [index, [label, unit]] of parts.entries()) {
+      const row = make('p', '', 'exam-controls');
+      const field = make('input');
+      field.id = 'exam-' + number + '-part-' + index;
+      field.autocomplete = 'off';
+      field.required = true;
+      const caption = make('label', label);
+      caption.htmlFor = field.id;
+      const result = make('span', '', 'exam-result');
+      result.setAttribute('role', 'status');
+      row.append(caption, field, make('span', unit), result);
+      form.append(row);
+    }
+    form.append(make('button', '檢查答案 / Check answers', 'primary'));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      for (const [index, [, , answer, tolerance]] of parts.entries()) {
+        const row = form.children[index];
+        const correct = matches(row.querySelector('input').value, answer, tolerance);
+        row.querySelector('.exam-result').textContent = correct
+          ? '答對了 / Correct'
+          : '再核對單位、符號或計算步驟 / Check units, signs or calculation';
+      }
+    });
+    card.append(form);
+  }
+  const details = make('details');
+  const list = make('ol');
+  for (const step of steps) list.append(make('li', step));
+  details.append(make('summary', '展開逐步詳解 / Show solution'), list);
+  card.append(details);
+  document.getElementById('exam-questions').append(card);
+}
+})();
+</script>
+
 <footer><div class="wrap" data-label="footer">練習進度保存在目前使用的瀏覽器。</div></footer>
 <script>
 const chapters = [
