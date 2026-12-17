@@ -45,10 +45,21 @@
 <h2 id="syncHeading">跨裝置同步 <span class="translation" lang="en">Device sync</span></h2>
 <p id="syncStatus" role="status">正在連線 / Connecting</p>
 <form id="syncLogin" hidden>
-<label for="syncEmail">電子郵件 / Email</label>
-<div class="answer"><input id="syncEmail" name="email" type="email" autocomplete="email" required>
-<button class="primary" type="submit">寄登入連結 / Send sign-in link</button></div>
+<label for="syncEmail">帳號信箱 / Email</label>
+<div class="answer"><input id="syncEmail" name="email" type="email" autocomplete="username" required></div>
+<label for="syncPassword">密碼 / Password</label>
+<div class="answer"><input id="syncPassword" name="password" type="password" autocomplete="current-password" required></div>
+<button class="primary" type="submit">登入並記住此裝置 / Sign in and stay signed in</button>
 </form>
+<details id="syncPasswordSettings" hidden>
+<summary>設定登入密碼 / Set a sign-in password</summary>
+<form id="syncPasswordForm">
+<label for="syncNewPassword">新密碼（至少 8 字元） / New password (8 characters minimum)</label>
+<div class="answer"><input id="syncNewPassword" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+<button class="secondary" type="submit">儲存密碼 / Save password</button>
+<p id="syncPasswordStatus" role="status"></p>
+</form>
+</details>
 <button id="syncNow" class="primary" type="button" hidden>立即同步 / Sync now</button>
 <button id="syncLogout" class="secondary" type="button" hidden>登出 / Sign out</button>
 </section>
@@ -804,7 +815,7 @@ async function initializeStudySync(config) {
   byId('studySync').hidden = false;
   try {
     const [syncModule, sdk] = await Promise.all([
-      import('./study-sync.mjs?v=2'),
+      import('./study-sync.mjs?v=3'),
       import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
     ]);
     mergeSnapshots = syncModule.mergeStudyData;
