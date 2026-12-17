@@ -24,6 +24,12 @@ export async function connectStudySync({url, publishableKey, app, createClient})
   const form = document.getElementById('syncLogin');
   const signOut = document.getElementById('syncLogout');
   const status = document.getElementById('syncStatus');
+  const badge = document.getElementById('syncBadge');
+  const syncNow = document.getElementById('syncNow');
+  function showStatus(shortLabel, message) {
+    status.textContent = message;
+    if (badge) badge.textContent = shortLabel;
+  }
   const deviceKey = 'thermo-study-device-v1';
   const ownerKey = 'thermo-study-sync-owner-v1';
   let device;
@@ -31,7 +37,7 @@ export async function connectStudySync({url, publishableKey, app, createClient})
     device = localStorage.getItem(deviceKey) || crypto.randomUUID();
     localStorage.setItem(deviceKey, device);
   } catch {
-    status.textContent = '瀏覽器無法保存同步設定。 / Browser storage is unavailable.';
+    showStatus('同步無法使用', '瀏覽器無法保存同步設定。 / Browser storage is unavailable.');
     return;
   }
 
@@ -48,8 +54,13 @@ export async function connectStudySync({url, publishableKey, app, createClient})
     }
     form.hidden = Boolean(owner);
     signOut.hidden = !owner;
-    if (owner) sync();
-    else status.textContent = '登入以同步進度與錯題。 / Sign in to sync your progress and mistakes.';
+    if (syncNow) syncNow.hidden = !owner;
+    if (owner) {
+      showStatus('同步中…', '已登入，正在同步進度與錯題。 / Signed in. Syncing your progress and mistakes.');
+      sync();
+    } else {
+      showStatus('同步登入', '登入以同步進度與錯題。 / Sign in to sync your progress and mistakes.');
+    }
   }
 
   async function sync() {
@@ -63,7 +74,7 @@ export async function connectStudySync({url, publishableKey, app, createClient})
     try {
       const previousOwner = localStorage.getItem(ownerKey);
       if (previousOwner && previousOwner !== userId) {
-        status.textContent = '此瀏覽器已綁定其他帳號。請使用原帳號或另一個瀏覽器。 / Use the original account or a different browser.';
+        showStatus('需要原帳號', '此瀏覽器已綁定其他帳號。請使用原帳號或另一個瀏覽器。 / Use the original account or a different browser.');
         return;
       }
       localStorage.setItem(ownerKey, userId);
@@ -82,9 +93,9 @@ export async function connectStudySync({url, publishableKey, app, createClient})
       if (error) throw error;
       if (userId !== owner) return;
       app.setRemote(data);
-      status.textContent = '已同步 / Synced';
+      showStatus('已同步 ✓', '已同步 / Synced · ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'}));
     } catch {
-      if (userId === owner) status.textContent = '同步暫停，進度已保留在此瀏覽器。 / Sync paused. Your progress is saved in this browser.';
+      if (userId === owner) showStatus('同步暫停', '已登入，但同步暫停。紀錄已保留在此瀏覽器，可點「立即同步」再試。 / Signed in, but sync is paused. Try Sync now.');
     } finally {
       running = false;
       if (pending) {
@@ -104,12 +115,17 @@ export async function connectStudySync({url, publishableKey, app, createClient})
         options: {emailRedirectTo: location.origin + location.pathname}
       });
       if (error) throw error;
-      status.textContent = '請到信箱開啟登入連結。 / Open the sign-in link in your email.';
+      showStatus('等候信箱登入', '登入連結已寄出。請開啟信中的連結完成登入。 / Open the sign-in link in your email.');
     } catch {
       status.textContent = '無法寄出登入信，請稍後重試。 / Could not send the sign-in link. Try again later.';
     } finally {
       button.disabled = false;
     }
+  });
+  syncNow?.addEventListener('click', () => {
+    if (!owner) return;
+    showStatus('同步中…', '正在同步進度與錯題。 / Syncing your progress and mistakes.');
+    sync();
   });
   signOut.addEventListener('click', async () => {
     const {error} = await client.auth.signOut({scope:'local'});
