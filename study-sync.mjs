@@ -20,10 +20,13 @@ export function mergeStudyData(snapshots) {
 }
 
 export async function connectStudySync({url, publishableKey, app, createClient}) {
-  const client = createClient(url, publishableKey);
+  const client = createClient(url, publishableKey, {auth:{persistSession:true, autoRefreshToken:true}});
   const form = document.getElementById('syncLogin');
   const signOut = document.getElementById('syncLogout');
   const status = document.getElementById('syncStatus');
+  const settings = document.getElementById('syncPasswordSettings');
+  const passwordForm = document.getElementById('syncPasswordForm');
+  const passwordStatus = document.getElementById('syncPasswordStatus');
   const badge = document.getElementById('syncBadge');
   const syncNow = document.getElementById('syncNow');
   function showStatus(shortLabel, message) {
@@ -54,6 +57,7 @@ export async function connectStudySync({url, publishableKey, app, createClient})
     }
     form.hidden = Boolean(owner);
     signOut.hidden = !owner;
+    if (settings) settings.hidden = !owner;
     if (syncNow) syncNow.hidden = !owner;
     if (owner) {
       showStatus('同步中…', '已登入，正在同步進度與錯題。 / Signed in. Syncing your progress and mistakes.');
@@ -108,17 +112,38 @@ export async function connectStudySync({url, publishableKey, app, createClient})
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const button = form.querySelector('button');
+    const password = form.elements.password;
     button.disabled = true;
+    showStatus('登入中…', '正在登入 / Signing in');
     try {
-      const {error} = await client.auth.signInWithOtp({
-        email: form.elements.email.value.trim(),
-        options: {emailRedirectTo: location.origin + location.pathname}
+      const {error} = await client.auth.signInWithPassword({
+        email: form.elements.email.value.trim(), password: password.value
       });
       if (error) throw error;
-      showStatus('等候信箱登入', '登入連結已寄出。請開啟信中的連結完成登入。 / Open the sign-in link in your email.');
-    } catch {
-      status.textContent = '無法寄出登入信，請稍後重試。 / Could not send the sign-in link. Try again later.';
+    } catch (error) {
+      const invalid = error?.code === 'invalid_credentials';
+      showStatus('登入失敗', invalid
+        ? '信箱或密碼不正確。若尚未設定密碼，請到已登入的裝置設定。 / Invalid credentials. Set a password on a signed-in device first.'
+        : '目前無法登入，請稍後重試。 / Sign-in is unavailable. Try again shortly.');
     } finally {
+      password.value = '';
+      button.disabled = false;
+    }
+  });
+  passwordForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!owner) return;
+    const button = passwordForm.querySelector('button');
+    const password = passwordForm.elements.password;
+    button.disabled = true;
+    try {
+      const {error} = await client.auth.updateUser({password: password.value});
+      if (error) throw error;
+      passwordStatus.textContent = '密碼已儲存。其他裝置可用相同信箱與密碼登入。 / Password saved.';
+    } catch {
+      passwordStatus.textContent = '密碼未儲存，請確認登入狀態並重試。 / Password could not be saved. Check your session and try again.';
+    } finally {
+      password.value = '';
       button.disabled = false;
     }
   });
