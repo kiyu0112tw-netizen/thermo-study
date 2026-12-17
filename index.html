@@ -26,9 +26,10 @@
 #reviewMode{margin-top:.65rem}
 .hero .review-link{margin-inline-start:.4rem}
 </style>
+<style>.sync-badge{white-space:nowrap;text-decoration:none;font-size:.85rem;padding:.35rem .55rem}#studySync{scroll-margin-top:1rem}</style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span><span data-label="brand">普通物理 · 熱力學練習室</span></div><small>Ch16–19</small></div></header>
+<header><div class="wrap"><div class="brand"><span class="mark" aria-hidden="true">Δ</span><span data-label="brand">普通物理 · 熱力學練習室</span></div><a id="syncBadge" class="secondary sync-badge" href="#studySync">同步登入</a></div></header>
 <section class="hero"><div class="wrap"><div><div class="eyebrow">THERMODYNAMICS</div><h1 data-label="hero">熱力學練習室</h1><p data-label="intro">查公式、看懂符號，算完立刻知道哪一步要重算。</p><a class="primary" href="#practice" data-label="start">開始練習 ↓</a><a class="secondary review-link" href="#review" data-label="review">錯題本</a><a class="secondary exam-link" href="#exam">老師考前提醒 / Exam review</a></div>
 <div class="visual"><canvas id="graph" width="660" height="270" role="img" aria-label="等溫膨脹的壓力體積圖，路徑下方的面積為氣體對外做的功"></canvas><label for="volume" data-label="slider">拖動體積，觀察等溫膨脹的功</label><input id="volume" type="range" min="1" max="4" step=".1" value="2"><output id="simResult" for="volume"></output></div></div></section>
 <main class="wrap" id="practice">
@@ -48,6 +49,7 @@
 <div class="answer"><input id="syncEmail" name="email" type="email" autocomplete="email" required>
 <button class="primary" type="submit">寄登入連結 / Send sign-in link</button></div>
 </form>
+<button id="syncNow" class="primary" type="button" hidden>立即同步 / Sync now</button>
 <button id="syncLogout" class="secondary" type="button" hidden>登出 / Sign out</button>
 </section>
 <section id="review" class="panel review-panel" aria-labelledby="reviewHeading">
@@ -802,7 +804,7 @@ async function initializeStudySync(config) {
   byId('studySync').hidden = false;
   try {
     const [syncModule, sdk] = await Promise.all([
-      import('./study-sync.mjs'),
+      import('./study-sync.mjs?v=2'),
       import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
     ]);
     mergeSnapshots = syncModule.mergeStudyData;
@@ -819,6 +821,7 @@ async function initializeStudySync(config) {
       }
     });
   } catch {
+    byId('syncBadge').textContent = '同步無法連線';
     byId('syncStatus').textContent = '同步暫時無法連線。 / Sync is temporarily unavailable.';
   }
 }
