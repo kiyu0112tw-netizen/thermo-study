@@ -4,7 +4,7 @@
 const S=String.raw;
 const known=new Map();
 function add(raw,tex){known.set(raw.trim(),tex)}
-const sub={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₐ':'a','ₑ':'e','ₕ':'h','ₖ':'k','ₗ':'l','ₘ':'m','ₙ':'n','ₒ':'o','ₚ':'p','ᵣ':'r','ₛ':'s','ₜ':'t','ᵤ':'u','ᵥ':'v','ₓ':'x','ᵢ':'i','ⱼ':'j','ᵦ':'b','ᵧ':'y','𝚌':'c','𝒻':'f','꜀':'c','ℓ':'l'};
+const sub={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₐ':'a','ₑ':'e','ₕ':'h','ₖ':'k','ₗ':'l','ₘ':'m','ₙ':'n','ₒ':'o','ₚ':'p','ᵣ':'r','ₛ':'s','ₜ':'t','ᵤ':'u','ᵥ':'v','ₓ':'x','ᵢ':'i','ⱼ':'j','ᵦ':'b','ᵧ':'y','𝚌':'c','𝒻':'f','꜀':'c','ᴴ':'H','ᶜ':'C','ᴮ':'B','ℓ':'l'};
 const sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','ᵞ':'\\gamma'};
 const greek={α:'alpha',β:'beta',γ:'gamma',δ:'delta',Δ:'Delta',ε:'varepsilon',θ:'theta',λ:'lambda',μ:'mu',ν:'nu',π:'pi',ρ:'rho',σ:'sigma',τ:'tau',φ:'phi',Σ:'sum','∑':'sum','∂':'partial','∫':'int','∞':'infty',ℓ:'ell'};
 const subRE=new RegExp('['+Object.keys(sub).filter(x=>x!=='ℓ').join('')+']+','gu');
@@ -81,23 +81,23 @@ add('∂C/∂t=−∂J/∂x',S`\frac{\partial C}{\partial t}=-\frac{\partial J}{
 add('D₀e^(−Q/RT)',S`D_0e^{-\frac{Q}{RT}}`);
 add('D=D₀e^(−Q/RT)',S`D=D_0e^{-\frac{Q}{RT}}`);
 const mathWord=/^(?:[a-zA-Z]|[A-Z]{1,4}[0-9]*|(?:[A-Za-z]{1,3}[0-9]+)+|Cu|Ni|Fe|Al|Ag|Au|Zn|Na|Cl|Ti|Si|abs|sin|cos|tan|arcsin|arccos|arctan|ln|log|exp|erf|sqrt|at|wt|mol|atoms|sites|vacancies|kg|cm|mm|nm|kPa|MPa|GPa|Pa|kJ|eV|mL|Hz|Vcell|Rsolute|Rsolvent|Af|tf|df|Hf|Tm|Dt|kT|Ntotal|Nv|Ev|D0|Cx|Cs|C0|Vf|Vi|Th|Tc|Qh|Qc|Win|Wout|ms|dx|dC|dV|dε|Mg|mL)$/;
-const token=/[A-Za-z]+[0-9]*|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?|[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]|[ \t]+|[^\n]/gu;
-const special=/[₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹ᵞ√∂∫∑]/u;
+const token=/[A-Za-z]+[0-9]*|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?|[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₜᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀ᴴᶜᴮ⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±⊥∥|()\[\]{}⟨⟩-]|[ \t]+|[^\n]/gu;
+const special=/[₀-₉ₐ-ₜᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀ᴴᶜᴮ⁰¹²³⁴⁵⁶⁷⁸⁹ᵞ√∂∫∑]/u;
 function eligible(s){
- return /[=≈∝≤≥≠×÷^√∂∫∑]/.test(s)||/^(?:[A-Za-zα-ωΑ-Ω]+\*|(?:Hf|Tm|Af|tf|df|D0|Nv|Ev|Ntotal|Cx|Cs|C0|Vf|Vi|Th|Tc|Qh|Qc|Win|Wout))$/.test(s.trim())||special.test(s)||/\d[eE][+-]?\d+/.test(s)||/\d\s*[-+−/]\s*[\dA-Za-zα-ω]/.test(s)||/(?:[A-Za-zα-ω]|\))\s*\/\s*(?:[A-Za-zα-ω]|\()/.test(s)&&!/^\s*[A-Z]{2,}\s*\/\s*[A-Z]{2,}\s*$/.test(s)||/\d\s*%|\d\s*°/.test(s)
+ return /[=≈∝≤≥≠×÷^√∂∫∑⊥∥]/.test(s)||/^(?:[A-Za-zα-ωΑ-Ω]+\*|(?:Hf|Tm|Af|tf|df|D0|Nv|Ev|Ntotal|Cx|Cs|C0|Vf|Vi|Th|Tc|Qh|Qc|Win|Wout))$/.test(s.trim())||special.test(s)||/\d[eE][+-]?\d+/.test(s)||/\d\s*[-+−/]\s*[\dA-Za-zα-ω]/.test(s)||/(?:[A-Za-zα-ω]|\))\s*\/\s*(?:[A-Za-zα-ω]|\()/.test(s)&&!/^\s*[A-Z]{2,}\s*\/\s*[A-Z]{2,}\s*$/.test(s)||/\d\s*%|\d\s*°/.test(s)
 }
 function fragments(text){
  const out=[];let cur='';
  const emit=()=>{if(!cur)return;let m=cur.match(/^(\s*)(.*?)(\s*)$/s),val=m[2];if(m[1])out.push([m[1],false]);if(val)out.push([val,eligible(val)&&!/^[\s<>=+−*/^()\[\]°%.-]+$/.test(val)]);if(m[3])out.push([m[3],false]);cur=''};
  for(const m of text.matchAll(token)){
-  let t=m[0],ok=/^[A-Za-z]/.test(t)?mathWord.test(t):/^[\d.]/.test(t)?t!=='.':/^[ \t]$|^[ \t]+$|^[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]$/u.test(t);
+  let t=m[0],ok=/^[A-Za-z]/.test(t)?mathWord.test(t):/^[\d.]/.test(t)?t!=='.':/^[ \t]$|^[ \t]+$|^[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₜᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀ᴴᶜᴮ⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±⊥∥|()\[\]{}⟨⟩-]$/u.test(t);
   if(t===','&&(/[([]/.test(cur))&&(/[([]/.test(cur.replace(/[^()[\]]/g,''))))ok=true;if(ok)cur+=t;else{emit();out.push([t,false])}
  }emit();return out;
 }
 function formatted(raw,aligned){const fixed=raw.trim();if(known.has(fixed))return known.get(fixed);return convert(fixed,aligned)}
 const api={convert:formatted,fragments,known,materialKeys,thermoKeys};
 if(typeof module==='object'&&module.exports){module.exports=api;return}
-const targets='main .formula, main .note-card, main .question-en, main .feedback, main .solution, main .unit, main #questionCard, main #finalPractice, main #examPane, main #practice, main #wrongPane, #historyList, #recentList, #formulas, #concept, #prompt, #feedback, #solution, #reviewList, #unit, #simResult, #backup';
+const targets='main .formula, main .note-card, main .question-en, main .feedback, main .solution, main .unit, main #questionCard, main #finalPractice, main #examPane, main #practice, main #wrongPane, #historyList, #recentList, #formulas, #concept, #prompt, #feedback, #solution, #reviewList, #unit, #simResult, #backup, #exam-questions';
 let scheduled=false;
 function mathNode(raw,display,align,boxed=false){
  if(!known.has(raw.trim())){let stack=[];for(const c of raw){if('(['.includes(c))stack.push(c);else if(')]'.includes(c)){if(stack.pop()!==(c===')'?'(':'['))return null}}if(stack.length)return null}let span=document.createElement('span');span.className=display?'study-math study-math-display':'study-math';span.dataset.source=raw;try{
@@ -108,7 +108,7 @@ function renderText(n){
  const parent=n.parentElement;if(!parent||parent.closest('.study-math,script,style,input,textarea,select,option,button,canvas,svg,[contenteditable],.badge,.tag,.progress-row,.filter-label,summary,nav,header,#cloudDialog,#accountDialog'))return;
  if(!parent.closest(targets))return;
  const raw=n.nodeValue;if(!raw||!raw.trim())return;
- const exact=known.has(raw.trim()),step=parent.closest('.solution li,#solution li'),onlyMath=exact||(/^[\s\dA-Za-zα-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]+$/u.test(raw.trim().replace(/。$/,''))&&fragments(raw.replace(/。$/,'')).filter(x=>x[1]).length===1);
+ const exact=known.has(raw.trim()),step=parent.closest('.solution li,#solution li,#exam-questions details li'),onlyMath=exact||(/^[\s\dA-Za-zα-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₜᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀ᴴᶜᴮ⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±⊥∥|()\[\]{}⟨⟩-]+$/u.test(raw.trim().replace(/。$/,''))&&fragments(raw.replace(/。$/,'')).filter(x=>x[1]).length===1);
  if(exact){const el=mathNode(raw,true,false);if(el)n.replaceWith(el);return}
  const parts=fragments(raw);if(parent.matches('.solution strong')){for(const p of parts)if(/^[-−+]?\d+(?:\.\d+)?(?:\s+[A-Za-z]+)?$/.test(p[0].trim()))p[1]=true}if(!parts.some(p=>p[1]))return;let frag=document.createDocumentFragment(),changed=false;
  for(const [part,isMath] of parts){if(isMath){const chain=(part.match(/[=≈]/g)||[]).length>=2;const clean=part.trim();const node=mathNode(clean,Boolean(step&&(chain||onlyMath)),Boolean(step&&chain),Boolean(parent.matches('.solution strong')&&/^[-−+]?\d/.test(clean)));if(node){frag.append(node);changed=true;continue}}frag.append(document.createTextNode(part))}
