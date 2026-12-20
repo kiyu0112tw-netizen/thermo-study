@@ -14,7 +14,7 @@ function base(s){
  return s.replace(/sqrt(?=\()/g,'√').replace(/([\d.]+)[eE]([+-]?\d+)/g,(_,a,b)=>a+'×10^('+Number(b)+')')
  .replace(subRE,m=>'_{'+Array.from(m,k=>sub[k]).join('')+'}')
  .replace(supRE,m=>'^('+Array.from(m,k=>sup[k]).join('')+')')
- .replace(/\b(Vcell|Rsolute|Rsolvent|ΔHf|Af|df|tf|D0|E初|E末)\b/g,m=>({Vcell:'V_{cell}',Rsolute:'R_{solute}',Rsolvent:'R_{solvent}',ΔHf:'ΔH_{f}',Af:'A_f',df:'d_f',tf:'t_f',D0:'D_0'}[m]||m))
+ .replace(/(?<![A-Za-z])(Vcell|Rsolute|Rsolvent|Hf|Tm|Af|df|tf|D0|Nv|Ev|Ntotal|Cx|Cs|C0|Vf|Vi|Th|Tc|Qh|Qc|Win|Wout)\b/g,m=>({Vcell:'V_{cell}',Rsolute:'R_{solute}',Rsolvent:'R_{solvent}',Hf:'H_{f}',Tm:'T_{m}',Af:'A_f',df:'d_f',tf:'t_f',D0:'D_0',Nv:'N_v',Ev:'E_v',Ntotal:'N_{total}',Cx:'C_x',Cs:'C_s',C0:'C_0',Vf:'V_f',Vi:'V_i',Th:'T_h',Tc:'T_c',Qh:'Q_h',Qc:'Q_c',Win:'W_{in}',Wout:'W_{out}'}[m]||m))
  .replace(/([A-Za-zΔ]+)[(（]?(初|末|總|熱|冷|橫|縱|最大|最小|冰箱|熱泵)[)）]?/g,(_,a,b)=>a+'_{\\text{'+b+'}}')
  .replace(/([A-Za-z])\*\^\(([^)]+)\)/g,'($1*)^($2)')
  .replace(/d\^\(-1\)\/\^\(2\)/g,'d^(-1/2)').replace(/−/g,'-');
@@ -49,6 +49,7 @@ function convert(raw,aligned=false){
  raw=raw.trim();if(known.has(raw))return known.get(raw);
  // Units after numeric values must not be swallowed by the fraction denominator.
  let u=raw.match(unitEnd),suffix='';if(u&&/\d|\)|[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(raw.slice(0,u.index).trim().at(-1)||'')){suffix='\\,'+units(u[2]);raw=raw.slice(0,u.index)}
+ if(/^(?:kJ|J|W|K|kg|g|cm|mm|nm|m|s|mol|eV|Hz|L|mL|MPa|GPa|Pa|kPa)(?:[²³⁴⁻¹]*)(?:[\/·](?:[A-Za-z]+[²³⁴⁻¹]*|\([A-Za-z·]+\)))*$/.test(raw))return units(raw);
  let s=base(raw);let p=splitTop(s,'=≈');if(aligned&&p.length>=5){return '\\begin{aligned}'+expr(p[0])+'&'+p[1]+expr(p[2])+p.slice(3).reduce((a,v,i)=>a+(i%2?expr(v):'\\\\&'+(v==='≈'?'\\approx ':v)),'')+suffix+'\\end{aligned}'}
  return expr(s)+suffix;
 }
@@ -79,11 +80,11 @@ add(englishKeys[16],S`\mathrm{COP}_{\mathrm{refrigerator}}=\frac{Q_c}{W_{in}},\q
 add('∂C/∂t=−∂J/∂x',S`\frac{\partial C}{\partial t}=-\frac{\partial J}{\partial x}`);
 add('D₀e^(−Q/RT)',S`D_0e^{-\frac{Q}{RT}}`);
 add('D=D₀e^(−Q/RT)',S`D=D_0e^{-\frac{Q}{RT}}`);
-const mathWord=/^(?:[a-zA-Z]|[A-Z]{1,4}[0-9]*|(?:[A-Za-z]{1,3}[0-9]+)+|Cu|Ni|Fe|Al|Ag|Au|Zn|Na|Cl|Ti|Si|abs|sin|cos|tan|arcsin|arccos|arctan|ln|log|exp|erf|sqrt|at|wt|mol|atoms|sites|vacancies|kg|cm|mm|nm|kPa|MPa|GPa|Pa|kJ|eV|mL|Hz|Vcell|Rsolute|Rsolvent|Af|tf|df|ms|dx|dC|dV|dε)$/;
+const mathWord=/^(?:[a-zA-Z]|[A-Z]{1,4}[0-9]*|(?:[A-Za-z]{1,3}[0-9]+)+|Cu|Ni|Fe|Al|Ag|Au|Zn|Na|Cl|Ti|Si|abs|sin|cos|tan|arcsin|arccos|arctan|ln|log|exp|erf|sqrt|at|wt|mol|atoms|sites|vacancies|kg|cm|mm|nm|kPa|MPa|GPa|Pa|kJ|eV|mL|Hz|Vcell|Rsolute|Rsolvent|Af|tf|df|Hf|Tm|Dt|kT|Ntotal|Nv|Ev|D0|Cx|Cs|C0|Vf|Vi|Th|Tc|Qh|Qc|Win|Wout|ms|dx|dC|dV|dε|Mg|mL)$/;
 const token=/[A-Za-z]+[0-9]*|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?|[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]|[ \t]+|[^\n]/gu;
 const special=/[₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹ᵞ√∂∫∑]/u;
 function eligible(s){
- return /[=≈∝≤≥≠×÷^√∂∫∑]/.test(s)||special.test(s)||/\d[eE][+-]?\d+/.test(s)||/\d\s*[-+−/]\s*[\dA-Za-zα-ω]/.test(s)||/(?:[A-Za-zα-ω]|\))\s*\/\s*(?:[A-Za-zα-ω]|\()/.test(s)&&!/^\s*[A-Z]{2,}\s*\/\s*[A-Z]{2,}\s*$/.test(s)||/\d\s*%|\d\s*°/.test(s)
+ return /[=≈∝≤≥≠×÷^√∂∫∑]/.test(s)||/^(?:[A-Za-zα-ωΑ-Ω]+\*|(?:Hf|Tm|Af|tf|df|D0|Nv|Ev|Ntotal|Cx|Cs|C0|Vf|Vi|Th|Tc|Qh|Qc|Win|Wout))$/.test(s.trim())||special.test(s)||/\d[eE][+-]?\d+/.test(s)||/\d\s*[-+−/]\s*[\dA-Za-zα-ω]/.test(s)||/(?:[A-Za-zα-ω]|\))\s*\/\s*(?:[A-Za-zα-ω]|\()/.test(s)&&!/^\s*[A-Z]{2,}\s*\/\s*[A-Z]{2,}\s*$/.test(s)||/\d\s*%|\d\s*°/.test(s)
 }
 function fragments(text){
  const out=[];let cur='';
@@ -98,9 +99,9 @@ const api={convert:formatted,fragments,known,materialKeys,thermoKeys};
 if(typeof module==='object'&&module.exports){module.exports=api;return}
 const targets='main .formula, main .note-card, main .question-en, main .feedback, main .solution, main .unit, main #questionCard, main #finalPractice, main #examPane, main #practice, main #wrongPane, #historyList, #recentList, #formulas, #concept, #prompt, #feedback, #solution, #reviewList, #unit, #simResult, #backup';
 let scheduled=false;
-function mathNode(raw,display,align){
+function mathNode(raw,display,align,boxed=false){
  if(!known.has(raw.trim())){let stack=[];for(const c of raw){if('(['.includes(c))stack.push(c);else if(')]'.includes(c)){if(stack.pop()!==(c===')'?'(':'['))return null}}if(stack.length)return null}let span=document.createElement('span');span.className=display?'study-math study-math-display':'study-math';span.dataset.source=raw;try{
-  root.katex.render(formatted(raw,align),span,{displayMode:display,throwOnError:true,strict:'ignore',trust:false,output:'htmlAndMathml'});
+  root.katex.render(boxed?'\\boxed{'+formatted(raw,align)+'}':formatted(raw,align),span,{displayMode:display,throwOnError:true,strict:'ignore',trust:false,output:'htmlAndMathml'});
  }catch{return null}return span
 }
 function renderText(n){
@@ -109,9 +110,9 @@ function renderText(n){
  const raw=n.nodeValue;if(!raw||!raw.trim())return;
  const exact=known.has(raw.trim()),step=parent.closest('.solution li,#solution li'),onlyMath=exact||(/^[\s\dA-Za-zα-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]+$/u.test(raw.trim().replace(/。$/,''))&&fragments(raw.replace(/。$/,'')).filter(x=>x[1]).length===1);
  if(exact){const el=mathNode(raw,true,false);if(el)n.replaceWith(el);return}
- const parts=fragments(raw);if(!parts.some(p=>p[1]))return;let frag=document.createDocumentFragment(),changed=false;
- for(const [part,isMath] of parts){if(isMath){const chain=(part.match(/[=≈]/g)||[]).length>=2;const clean=part.trim();const node=mathNode(clean,Boolean(step&&chain),Boolean(step&&chain));if(node){frag.append(node);changed=true;continue}}frag.append(document.createTextNode(part))}
- if(changed)n.replaceWith(frag)
+ const parts=fragments(raw);if(parent.matches('.solution strong')){for(const p of parts)if(/^[-−+]?\d+(?:\.\d+)?(?:\s+[A-Za-z]+)?$/.test(p[0].trim()))p[1]=true}if(!parts.some(p=>p[1]))return;let frag=document.createDocumentFragment(),changed=false;
+ for(const [part,isMath] of parts){if(isMath){const chain=(part.match(/[=≈]/g)||[]).length>=2;const clean=part.trim();const node=mathNode(clean,Boolean(step&&(chain||onlyMath)),Boolean(step&&chain),Boolean(parent.matches('.solution strong')&&/^[-−+]?\d/.test(clean)));if(node){frag.append(node);changed=true;continue}}frag.append(document.createTextNode(part))}
+ if(changed){frag.normalize();n.replaceWith(frag)}
 }
 function scan(){scheduled=false;if(!root.katex||!document.body)return;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);texts.forEach(renderText)}
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(scan)}}
