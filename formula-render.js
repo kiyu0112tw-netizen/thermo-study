@@ -11,7 +11,7 @@ const subRE=new RegExp('['+Object.keys(sub).filter(x=>x!=='ℓ').join('')+']+','
 const supRE=new RegExp('['+Object.keys(sup).join('')+']+','gu');
 function plain(x){return x.replace(/\\/g,'\\backslash ').replace(/[{}]/g,'\\$&').replace(/%/g,'\\%').replace(/#/g,'\\#').replace(/&/g,'\\&').replace(/_/g,'\\_').replace(/\$/g,'\\$')}
 function base(s){
- return s.replace(/([\d.]+)[eE]([+-]?\d+)/g,(_,a,b)=>a+'×10^('+Number(b)+')')
+ return s.replace(/sqrt(?=\()/g,'√').replace(/([\d.]+)[eE]([+-]?\d+)/g,(_,a,b)=>a+'×10^('+Number(b)+')')
  .replace(subRE,m=>'_{'+Array.from(m,k=>sub[k]).join('')+'}')
  .replace(supRE,m=>'^('+Array.from(m,k=>sup[k]).join('')+')')
  .replace(/\b(Vcell|Rsolute|Rsolvent|ΔHf|Af|df|tf|D0|E初|E末)\b/g,m=>({Vcell:'V_{cell}',Rsolute:'R_{solute}',Rsolvent:'R_{solvent}',ΔHf:'ΔH_{f}',Af:'A_f',df:'d_f',tf:'t_f',D0:'D_0'}[m]||m))
@@ -24,8 +24,9 @@ function outer(s){if(!s||!['(','['].includes(s[0]))return null;const end=s[0]===
 function groupEnd(s,i){let end=s[i]==='('?')':s[i]==='['?']':'}',d=1;for(let j=i+1;j<s.length;j++){if(s[j]===s[i])d++;if(s[j]===end)d--;if(!d)return j}return -1}
 function expr(str){
  let s=str.trim();if(!s)return '';
- let pieces=splitTop(s,'=≈∝<>+−-');if(pieces.length>1)return pieces.map((p,i)=>i%2?({'≈':'\\approx ','∝':'\\propto '}[p]||p):expr(p)).join('');
- let div=splitTop(s,'/');if(div.length===3){const a=div[0].trim(),b=div[2].trim();if(a&&b)return '\\frac{'+expr(outer(a)??a)+'}{'+expr(outer(b)??b)+'}'}
+ if(/^[=≈<>≤≥]/.test(s))return ({'≈':'\\approx ','≤':'\\le ','≥':'\\ge '}[s[0]]||s[0])+expr(s.slice(1));
+ let pieces=splitTop(s,',=≈∝<>+−-');if(pieces.length>1)return pieces.map((p,i)=>i%2?({',':',\\,','≈':'\\approx ','∝':'\\propto '}[p]||p):expr(p)).join('');
+ let mul=splitTop(s,'/×÷');if(mul.length>1){let acc=expr(mul[1]==='/'?(outer(mul[0].trim())??mul[0]):mul[0]);for(let i=1;i<mul.length;i+=2){let rhs=mul[i+1].trim();if(mul[i]==='/'){acc='\\frac{'+acc+'}{'+expr(outer(rhs)??rhs)+'}'}else acc+=(mul[i]==='×'?'\\times ':'\\div ')+expr(rhs)}return acc}
  let out='';
  for(let i=0;i<s.length;){let c=s[i],tail=s.slice(i);
   if(c==='\\'){const m=tail.match(/^\\[A-Za-z]+/);if(m){out+=m[0]+' ';i+=m[0].length;continue}}
@@ -43,7 +44,7 @@ function expr(str){
  return out;
 }
 const unitEnd=/(\s+)(°C|°|(?:[kMGT]?Pa|kJ|J|W|K|kg|g|cm|mm|nm|m|s|mol|eV|Hz|L|mL|atoms|sites|vacancies)(?:[²³⁴⁻¹\d]*)(?:(?:\/|·|\s+)(?:\(?[A-Za-z]+[²³⁴⁻¹\d]*(?:·[A-Za-z]+[²³⁴⁻¹\d]*)*\)?))*)$/u;
-function units(s){return base(s).replace(/°C/g,'^{\\circ}\\mathrm{C}').replace(/°/g,'^{\\circ}').replace(/([A-Za-z]+)(?![A-Za-z])/g,'\\mathrm{$1}').replace(/\^\(([^)]+)\)/g,'^{$1}').replace(/·/g,'\\cdot ').replace(/ /g,'\\,')}
+function units(s){return base(s).replace(/([A-Za-z]+)(?![A-Za-z])/g,'\\mathrm{$1}').replace(/°/g,'^{\\circ}').replace(/\^\(([^)]+)\)/g,'^{$1}').replace(/·/g,'\\cdot ').replace(/ /g,'\\,')}
 function convert(raw,aligned=false){
  raw=raw.trim();if(known.has(raw))return known.get(raw);
  // Units after numeric values must not be swallowed by the fraction denominator.
@@ -53,15 +54,15 @@ function convert(raw,aligned=false){
 }
 // Source formula cards have explicit TeX definitions, including ambiguous implicit multiplication.
 const explicit=[
-S`\rho=\frac{m}{V}`,S`\frac{\sigma}{\rho}`,S`\mathrm{at}\%_i=\frac{m_i/M_i}{\sum_j(m_j/M_j)}\times100\%`,S`E_n=-\frac{13.6}{n^2}\,\mathrm{eV}`,S`|\Delta E|=h\nu=\frac{hc}{\lambda}`,S`2n^2`,S`F=\frac{|Z_1Z_2|e^2}{4\pi\varepsilon_0r^2}`,
-S`\begin{aligned}\mathrm{SC}:\quad a&=2R\\\mathrm{BCC}:\quad a&=\frac{4R}{\sqrt3}\\\mathrm{FCC}:\quad a&=2\sqrt2R\end{aligned}`,S`\mathrm{APF}=\frac{n(4\pi R^3/3)}{V_{\mathrm{cell}}}`,S`\rho=\frac{nM}{N_Aa^3}`,S`d_{hkl}=\frac{a}{\sqrt{h^2+k^2+l^2}}`,S`n\lambda=2d\sin\theta`,S`\sin^2\theta\propto h^2+k^2+l^2`,S`\rho_p=\frac NA,\quad \rho_l=\frac NL`,S`[U\ V\ W]\to\left[\frac{2U-V}{3},\frac{2V-U}{3},-\frac{U+V}{3},W\right]`,
+S`\rho=\frac{m}{V}`,S`\frac{\sigma}{\rho}`,S`\mathrm{at}\%_i=\frac{\frac{m_i}{M_i}}{\sum_j\frac{m_j}{M_j}}\times100\%`,S`E_n=-\frac{13.6}{n^2}\,\mathrm{eV}`,S`|\Delta E|=h\nu=\frac{hc}{\lambda}`,S`2n^2`,S`F=\frac{|Z_1Z_2|e^2}{4\pi\varepsilon_0r^2}`,
+S`\begin{aligned}\mathrm{SC}:\quad a&=2R\\\mathrm{BCC}:\quad a&=\frac{4R}{\sqrt3}\\\mathrm{FCC}:\quad a&=2\sqrt2R\end{aligned}`,S`\mathrm{APF}=\frac{n\frac{4}{3}\pi R^3}{V_{\mathrm{cell}}}`,S`\rho=\frac{nM}{N_Aa^3}`,S`d_{hkl}=\frac{a}{\sqrt{h^2+k^2+l^2}}`,S`n\lambda=2d\sin\theta`,S`\sin^2\theta\propto h^2+k^2+l^2`,S`\rho_p=\frac NA,\quad \rho_l=\frac NL`,S`[U\ V\ W]\to\left[\frac{2U-V}{3},\frac{2V-U}{3},-\frac{U+V}{3},W\right]`,
 S`r^*=\frac{2\gamma}{|\Delta G_v|}=\frac{2\gamma T_m}{\Delta H_f\Delta T}`,S`\delta=\frac{|R_{\mathrm{solute}}-R_{\mathrm{solvent}}|}{R_{\mathrm{solvent}}}\times100\%`,S`r=(\sqrt2-1)R\approx0.414R`,S`N_{100}=2^{G-1},\quad N_{100}=N_m\left(\frac M{100}\right)^2`,S`\mathbf b\cdot\mathbf u=0,\quad \hat{\mathbf n}\cdot\mathbf u=0`,S`\Delta G^*=\frac{4\pi}{3}\gamma(r^*)^2=\frac{16\pi\gamma^3}{3\Delta G_v^2}`,
-S`N_v=N\exp\left(-\frac{E_v}{kT}\right)`,S`D=D_0\exp\left(-\frac Q{RT}\right)`,S`Q=\frac{R\ln(D_2/D_1)}{1/T_1-1/T_2}`,S`J=-D\frac{dC}{dx}`,S`\frac{\partial C}{\partial t}=D\frac{\partial^2 C}{\partial x^2}`,S`\frac{C_s-C_x}{C_s-C_0}=\operatorname{erf}\left(\frac{x}{2\sqrt{Dt}}\right)`,S`D=\frac{\ell^2}{6\tau}=\frac{\alpha a^2}{\tau}`,
+S`N_v=N\exp\left(-\frac{E_v}{kT}\right)`,S`D=D_0\exp\left(-\frac Q{RT}\right)`,S`Q=\frac{R\ln\left(\frac{D_2}{D_1}\right)}{\frac{1}{T_1}-\frac{1}{T_2}}`,S`J=-D\frac{dC}{dx}`,S`\frac{\partial C}{\partial t}=D\frac{\partial^2 C}{\partial x^2}`,S`\frac{C_s-C_x}{C_s-C_0}=\operatorname{erf}\left(\frac{x}{2\sqrt{Dt}}\right)`,S`D=\frac{\ell^2}{6\tau}=\frac{\alpha a^2}{\tau}`,
 S`\sigma=\frac{F}{A_0},\quad\varepsilon=\frac{L-L_0}{L_0}`,S`E=\frac{\sigma}{\varepsilon},\quad\nu=-\frac{\varepsilon_{\text{橫}}}{\varepsilon_{\text{縱}}}`,S`\%\mathrm{CW}=\frac{A_0-A_f}{A_0}\times100\%`,S`\sigma_t=\frac FA,\quad\varepsilon_t=\ln\frac L{L_0}`,S`U_r=\frac{\sigma_y\varepsilon_y}{2}=\frac{\sigma_y^2}{2E},\quad U_t=\int\sigma\,d\varepsilon`,S`\tau=\sigma\cos\phi\cos\lambda`,S`\sigma_y=\sigma_0+kd^{-1/2}`,S`\ln\frac{t_1}{t_2}=\frac QR\left(\frac1{T_1}-\frac1{T_2}\right)`,
 S`\begin{aligned}\Delta G(r)&=4\pi r^2\gamma+\frac{4\pi r^3}{3}\Delta G_v\\r^*&=\frac{2\gamma T_m}{\Delta H_f\Delta T}\\\Delta G^*&=\frac{4\pi\gamma(r^*)^2}{3}\end{aligned}`,
-S`N\approx\frac{4\pi(r^*)^3/3}{a^3/n}`,S`\delta=\frac{|R_{\mathrm{solute}}-R_{\mathrm{solvent}}|}{R_{\mathrm{solvent}}}\times100\%`,S`N_{100}=N_m\left(\frac M{100}\right)^2,\quad G=1+\log_2 N_{100}`,S`r=0.414R,\quad\mathbf b\cdot\mathbf u=0,\quad\mathbf n\cdot\mathbf u=0`,
+S`N\approx\frac{\frac43\pi(r^*)^3}{\frac{a^3}{n}}`,S`\delta=\frac{|R_{\mathrm{solute}}-R_{\mathrm{solvent}}|}{R_{\mathrm{solvent}}}\times100\%`,S`N_{100}=N_m\left(\frac M{100}\right)^2,\quad G=1+\log_2 N_{100}`,S`r=0.414R,\quad\mathbf b\cdot\mathbf u=0,\quad\mathbf n\cdot\mathbf u=0`,
 S`N_v=NC\exp\left(-\frac{E_v}{kT}\right),\quad N=\frac{\rho N_A}{M}`,
-S`\begin{aligned}D&=D_0e^{-Q/(RT)}\\Q&=\frac{R\ln(D_2/D_1)}{1/T_1-1/T_2}\\D_0&=D_1e^{Q/(RT_1)}\end{aligned}`,S`D=\frac{\ell^2}{6\tau}=\frac{\alpha a^2}{\tau}`,S`J=-D\frac{\partial C}{\partial x},\quad\frac{\partial C}{\partial t}=D\frac{\partial^2 C}{\partial x^2}\quad(D\ \text{恆定})`,S`y=\frac{C_s-C_x}{C_s-C_0}=\operatorname{erf}(z),\quad z=\frac{x}{2\sqrt{Dt}}`,S`\%\mathrm{CW}=\frac{t_0-t_f}{t_0}\times100\%`,S`\%\mathrm{CW}=\frac{A_0-A_f}{A_0}\times100\%=\left[1-\left(\frac{d_f}{d_0}\right)^2\right]\times100\%`,S`p_{\text{總}}=1-(1-p_1)(1-p_2)`
+S`\begin{aligned}D&=D_0e^{-\frac{Q}{RT}}\\Q&=\frac{R\ln\left(\frac{D_2}{D_1}\right)}{\frac{1}{T_1}-\frac{1}{T_2}}\\D_0&=D_1e^{\frac{Q}{RT_1}}\end{aligned}`,S`D=\frac{\ell^2}{6\tau}=\frac{\alpha a^2}{\tau}`,S`J=-D\frac{\partial C}{\partial x},\quad\frac{\partial C}{\partial t}=D\frac{\partial^2 C}{\partial x^2}\quad(D\ \text{恆定})`,S`y=\frac{C_s-C_x}{C_s-C_0}=\operatorname{erf}(z),\quad z=\frac{x}{2\sqrt{Dt}}`,S`\%\mathrm{CW}=\frac{t_0-t_f}{t_0}\times100\%`,S`\%\mathrm{CW}=\frac{A_0-A_f}{A_0}\times100\%=\left[1-\left(\frac{d_f}{d_0}\right)^2\right]\times100\%`,S`p_{\text{總}}=1-(1-p_1)(1-p_2)`
 ];
 const thermo=[
 S`T(\mathrm K)=t({}^{\circ}\mathrm C)+273.15`,S`Q=mc\Delta T=nC\Delta T`,S`\sum Q=0`,S`H=\frac{kA(T_h-T_c)}L=\frac{\Delta T}{R_{th}}`,S`P_{net}=\varepsilon\sigma A(T^4-T_{surr}^4)`,
@@ -75,9 +76,10 @@ const englishKeys=[null,null,null,null,null,null,null,null,null,null,null,null,n
 if(materialKeys.length!==explicit.length||thermoKeys.length!==thermo.length)throw Error('Formula table count mismatch');
 materialKeys.forEach((s,i)=>add(s,explicit[i]));thermoKeys.forEach((s,i)=>add(s,thermo[i]));
 add(englishKeys[16],S`\mathrm{COP}_{\mathrm{refrigerator}}=\frac{Q_c}{W_{in}},\quad \mathrm{COP}_{\mathrm{heat\ pump}}=\frac{Q_h}{W_{in}}`);
+add('∂C/∂t=−∂J/∂x',S`\frac{\partial C}{\partial t}=-\frac{\partial J}{\partial x}`);
 add('D₀e^(−Q/RT)',S`D_0e^{-\frac{Q}{RT}}`);
 add('D=D₀e^(−Q/RT)',S`D=D_0e^{-\frac{Q}{RT}}`);
-const mathWord=/^(?:[a-zA-Z]|[A-Z]{1,4}[0-9]*|(?:[A-Za-z]{1,3}[0-9]+)+|abs|sin|cos|tan|arcsin|arccos|arctan|ln|log|exp|erf|sqrt|at|wt|mol|atoms|sites|vacancies|kg|cm|mm|nm|kPa|MPa|GPa|Pa|kJ|eV|mL|Hz|Vcell|Rsolute|Rsolvent|Af|tf|df|ms|dx|dC|dV|dε)$/;
+const mathWord=/^(?:[a-zA-Z]|[A-Z]{1,4}[0-9]*|(?:[A-Za-z]{1,3}[0-9]+)+|Cu|Ni|Fe|Al|Ag|Au|Zn|Na|Cl|Ti|Si|abs|sin|cos|tan|arcsin|arccos|arctan|ln|log|exp|erf|sqrt|at|wt|mol|atoms|sites|vacancies|kg|cm|mm|nm|kPa|MPa|GPa|Pa|kJ|eV|mL|Hz|Vcell|Rsolute|Rsolvent|Af|tf|df|ms|dx|dC|dV|dε)$/;
 const token=/[A-Za-z]+[0-9]*|(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?|[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]|[ \t]+|[^\n]/gu;
 const special=/[₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹ᵞ√∂∫∑]/u;
 function eligible(s){
@@ -88,7 +90,7 @@ function fragments(text){
  const emit=()=>{if(!cur)return;let m=cur.match(/^(\s*)(.*?)(\s*)$/s),val=m[2];if(m[1])out.push([m[1],false]);if(val)out.push([val,eligible(val)&&!/^[\s<>=+−*/^()\[\]°%.-]+$/.test(val)]);if(m[3])out.push([m[3],false]);cur=''};
  for(const m of text.matchAll(token)){
   let t=m[0],ok=/^[A-Za-z]/.test(t)?mathWord.test(t):/^[\d.]/.test(t)?t!=='.':/^[ \t]$|^[ \t]+$|^[α-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]$/u.test(t);
-  if(ok)cur+=t;else{emit();out.push([t,false])}
+  if(t===','&&(/[([]/.test(cur))&&(/[([]/.test(cur.replace(/[^()[\]]/g,''))))ok=true;if(ok)cur+=t;else{emit();out.push([t,false])}
  }emit();return out;
 }
 function formatted(raw,aligned){const fixed=raw.trim();if(known.has(fixed))return known.get(fixed);return convert(fixed,aligned)}
@@ -97,7 +99,7 @@ if(typeof module==='object'&&module.exports){module.exports=api;return}
 const targets='main .formula, main .note-card, main .question-en, main .feedback, main .solution, main .unit, main #questionCard, main #finalPractice, main #examPane, main #practice, main #wrongPane, #historyList, #recentList, #formulas, #concept, #prompt, #feedback, #solution, #reviewList, #unit, #simResult, #backup';
 let scheduled=false;
 function mathNode(raw,display,align){
- let span=document.createElement('span');span.className=display?'study-math study-math-display':'study-math';span.dataset.source=raw;try{
+ if(!known.has(raw.trim())){let stack=[];for(const c of raw){if('(['.includes(c))stack.push(c);else if(')]'.includes(c)){if(stack.pop()!==(c===')'?'(':'['))return null}}if(stack.length)return null}let span=document.createElement('span');span.className=display?'study-math study-math-display':'study-math';span.dataset.source=raw;try{
   root.katex.render(formatted(raw,align),span,{displayMode:display,throwOnError:true,strict:'ignore',trust:false,output:'htmlAndMathml'});
  }catch{return null}return span
 }
@@ -108,7 +110,7 @@ function renderText(n){
  const exact=known.has(raw.trim()),step=parent.closest('.solution li,#solution li'),onlyMath=exact||(/^[\s\dA-Za-zα-ωΑ-Ωℓ∂∫∑∞₀-₉ₐ-ₓᵢᵣᵤᵥᵦᵧⱼ𝚌𝒻꜀⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᵞ√=≈∝≤≥≠+−×÷·/*^_<>°%±|()\[\]{}⟨⟩-]+$/u.test(raw.trim().replace(/。$/,''))&&fragments(raw.replace(/。$/,'')).filter(x=>x[1]).length===1);
  if(exact){const el=mathNode(raw,true,false);if(el)n.replaceWith(el);return}
  const parts=fragments(raw);if(!parts.some(p=>p[1]))return;let frag=document.createDocumentFragment(),changed=false;
- for(const [part,isMath] of parts){if(isMath){const chain=(part.match(/[=≈]/g)||[]).length>=2;const clean=part.trim();const node=mathNode(clean,Boolean(step&&onlyMath&&chain),Boolean(step&&onlyMath&&chain));if(node){frag.append(node);changed=true;continue}}frag.append(document.createTextNode(part))}
+ for(const [part,isMath] of parts){if(isMath){const chain=(part.match(/[=≈]/g)||[]).length>=2;const clean=part.trim();const node=mathNode(clean,Boolean(step&&chain),Boolean(step&&chain));if(node){frag.append(node);changed=true;continue}}frag.append(document.createTextNode(part))}
  if(changed)n.replaceWith(frag)
 }
 function scan(){scheduled=false;if(!root.katex||!document.body)return;const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);texts.forEach(renderText)}
